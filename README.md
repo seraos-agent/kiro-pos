@@ -2,6 +2,14 @@
 
 # KIRO POS
 
+## Live Demo
+
+- **Main App:** [https://kiro-pos-6ezd.vercel.app/](https://kiro-pos-6ezd.vercel.app/)
+- **App 1, KIRO Café & F&B:** [https://kiro-pos-6ezd.vercel.app/cafe](https://kiro-pos-6ezd.vercel.app/cafe)
+- **App 2, KIRO Retail Store:** [https://kiro-pos-6ezd.vercel.app/retail](https://kiro-pos-6ezd.vercel.app/retail)
+
+---
+
 **Conversational Adaptive POS Core** · Kiroween 2026 · Category: **Skeleton Crew**
 
 KIRO POS is a web point-of-sale built around one lean core engine. The same engine, cart math, stock rules, checkout, shift reports and Kiro Chat power two independent apps: a café (`/cafe`) and a retail store (`/retail`). Cashiers can work through the usual POS screen or type commands in plain English to the Kiro Chat (use **Ask Kiro** on the POS screen for a quick drawer). Sensitive actions never run from chat alone. They wait for explicit approval on a **Proposal Card**.
@@ -41,10 +49,11 @@ The cart, checkout, shifts, reports and Kiro Chat need no changes.
 
 ## Judge Quick Demo Guide
 
-Run the app (see [Run Locally](#run-locally)), then open:
+Open the live demo, or run the app yourself (see [Run Locally](#run-locally), then use `http://localhost:3000` in place of the Vercel domain):
 
-- **`http://localhost:3000/cafe`**: KIRO Café. Add drinks and food, pick variants (Regular/Large), see the 5% service charge, and send a kitchen ticket.
-- **`http://localhost:3000/retail`**: KIRO Retail. Fast checkout with no service charge and no kitchen ticket.
+- **[KIRO Café](https://kiro-pos-6ezd.vercel.app/cafe)** (`/cafe`): add drinks and food, pick variants (Regular/Large), see the 5% service charge, and send a kitchen ticket.
+- **[KIRO Retail](https://kiro-pos-6ezd.vercel.app/retail)** (`/retail`): fast checkout with no service charge and no kitchen ticket.
+- **Kiroween Dark Mode in Kiro Chat:** switch to Dark and open Kiro Chat. Messages appear as parchment bubbles, the send button is a two-frame flying bat, and the clear button is a flaming pumpkin that burns the chat bubbles away.
 
 ### Kiro Chat commands
 
