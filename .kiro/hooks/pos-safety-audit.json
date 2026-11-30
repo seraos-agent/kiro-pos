@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "POS Safety Audit",
+      "trigger": "PostFileSave",
+      "description": "Agent audit of POS safety rules on files in store, pos and chat folders.",
+      "matcher": "src/(store|components/pos|components/chat)/.*\\.(ts|tsx)$",
+      "action": {
+        "type": "agent",
+        "prompt": "Audit the file that was just saved. Verify that (1) it contains no `any` type, (2) every price or money amount rendered in the UI uses the `tabular-nums` Tailwind class, and (3) sensitive chat actions (order discount, checkout, clear cart, void) still go through a Proposal Card and execute only from `approveProposal` in `src/store/chat-store.ts`. Report only violations, with file and line. If everything passes, reply with one short line."
+      }
+    }
+  ]
+}

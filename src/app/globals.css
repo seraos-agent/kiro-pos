@@ -1,0 +1,364 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.theme-dark *));
+
+/* ============================================================
+   LIGHT THEME (default)
+   ============================================================ */
+:root,
+.theme-light {
+  color-scheme: light;
+  --scrollbar-thumb:       rgba(100, 116, 139, 0.28);
+  --scrollbar-thumb-hover: rgba(100, 116, 139, 0.48);
+  --background:    #F3F4F6;
+  --surface:       #FFFFFF;
+  --surface-alt:   #F8F9FA;
+  --sidebar:       #FFFFFF;
+  --brand:         #7C5CFF;
+  --border:        #E5E7EB;
+  --foreground:    #191C1F;
+  --muted:         #686F78;
+  --accent:        #3452E0;
+  --accent-fg:     #FFFFFF;
+  --success:       #0E9C87;
+  --warning:       #F59E0B;
+  --destructive:   #EF4444;
+
+  /* shadcn/ui token mapping */
+  --card:              var(--surface);
+  --card-foreground:   var(--foreground);
+  --popover:           var(--surface);
+  --popover-foreground: var(--foreground);
+  --primary:           var(--accent);
+  --primary-foreground: var(--accent-fg);
+  --secondary:         var(--surface-alt);
+  --secondary-foreground: var(--foreground);
+  --muted-foreground:  var(--muted);
+  --input:             var(--border);
+  --ring:              var(--accent);
+  --radius:            0.5rem;
+}
+
+/* ============================================================
+   DARK THEME — Kiroween Midnight Glass (default)
+   ============================================================ */
+.theme-dark {
+  color-scheme: dark;
+  --scrollbar-thumb:       rgba(139, 92, 246, 0.30);
+  --scrollbar-thumb-hover: rgba(139, 92, 246, 0.55);
+  --background:    #080514;
+  --surface:       #130D26;
+  --surface-alt:   #1B1336;
+  --sidebar:       #130D26;
+  --brand:         #7C5CFF;
+  --border:        rgba(139, 92, 246, 0.22);
+  --foreground:    #F3EEFF;
+  --muted:         #A79BBE;
+  --accent:        #7C5CFF;
+  --accent-fg:     #FFFFFF;
+  --success:       #2DD4BF;
+  --warning:       #F59E0B;
+  --destructive:   #F87171;
+  --card:              var(--surface);
+  --card-foreground:   var(--foreground);
+  --popover:           var(--surface);
+  --popover-foreground: var(--foreground);
+  --primary:           var(--accent);
+  --primary-foreground: var(--accent-fg);
+  --secondary:         var(--surface-alt);
+  --secondary-foreground: var(--foreground);
+  --muted-foreground:  var(--muted);
+  --input:             var(--border);
+  --ring:              var(--accent);
+  --radius:            0.5rem;
+}
+/* ============================================================
+   TAILWIND v4 THEME MAPPING
+   ============================================================ */
+@theme inline {
+  --font-sans: var(--font-inter, ui-sans-serif, system-ui, sans-serif);
+  --font-halloween: var(--font-creepster, ui-serif, Georgia, serif);
+  --font-brand: var(--font-nunito, ui-rounded, system-ui, sans-serif);
+
+  --color-background:          var(--background);
+  --color-surface:             var(--surface);
+  --color-surface-alt:         var(--surface-alt);
+  --color-sidebar:             var(--sidebar);
+  --color-brand:               var(--brand);
+  --color-foreground:          var(--foreground);
+  --color-muted:               var(--muted);
+  --color-border:              var(--border);
+  --color-accent:              var(--accent);
+  --color-accent-fg:           var(--accent-fg);
+  --color-success:             var(--success);
+  --color-warning:             var(--warning);
+  --color-destructive:         var(--destructive);
+
+  /* shadcn/ui tokens */
+  --color-card:                var(--card);
+  --color-card-foreground:     var(--card-foreground);
+  --color-popover:             var(--popover);
+  --color-popover-foreground:  var(--popover-foreground);
+  --color-primary:             var(--primary);
+  --color-primary-foreground:  var(--primary-foreground);
+  --color-secondary:           var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground:    var(--muted-foreground);
+  --color-input:               var(--input);
+  --color-ring:                var(--ring);
+
+  --radius-sm:  calc(var(--radius) - 4px);
+  --radius-md:  calc(var(--radius) - 2px);
+  --radius-lg:  var(--radius);
+  --radius-xl:  calc(var(--radius) + 4px);
+}
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /* Slim themed scrollbars (Firefox uses the standard properties). */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  /* Tabular numbers untuk angka harga agar kolom rapi */
+  .tabular-nums,
+  [data-price],
+  [data-amount] {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ============================================================
+   PRINT STYLES (struk 58mm & tiket dapur)
+   Target dipilih via document.body.dataset.printTarget
+   ============================================================ */
+@page {
+  size: 58mm auto;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  body[data-print-target="receipt"] #receipt-print,
+  body[data-print-target="receipt"] #receipt-print *,
+  body[data-print-target="kitchen-ticket"] #kitchen-ticket-print,
+  body[data-print-target="kitchen-ticket"] #kitchen-ticket-print * {
+    visibility: visible !important;
+    color: #000 !important;
+    background: #fff !important;
+    border-color: #000 !important;
+    box-shadow: none !important;
+  }
+
+  body[data-print-target="receipt"] #receipt-print,
+  body[data-print-target="kitchen-ticket"] #kitchen-ticket-print {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 58mm !important;
+    max-width: 58mm !important;
+    margin: 0 !important;
+    padding: 2mm !important;
+    transform: none !important;
+  }
+}
+
+/* Hide scrollbars on horizontal chip rows */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============================================================
+   AMBIENT BACKGROUND (POS, Shift & Reports, Settings)
+   Dark: soft night-purple glow with frosted-glass cards. Light: flat.
+   ============================================================ */
+.theme-dark .ambient-bg {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(60rem 36rem at 12% -10%, rgba(124, 92, 255, 0.16), transparent 60%),
+    radial-gradient(48rem 30rem at 100% 110%, rgba(245, 158, 11, 0.07), transparent 60%);
+}
+
+.theme-dark .ambient-bg .bg-surface {
+  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* ============================================================
+   PARCHMENT CHAT BUBBLES (Dark mode only)
+   Kept outside @layer so these beat Tailwind utilities.
+   ============================================================ */
+.theme-dark .parchment-bubble-user {
+  background-color: transparent;
+  box-shadow: none;
+  color: #2A1810;
+  border-radius: 0;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 1px;
+  border-image-source: url("/parchment-user.png");
+  border-image-slice: 48 92 58 108 fill;
+  border-image-width: 15px 28px 18px 32px;
+  border-image-repeat: stretch;
+  padding: 12px 24px 14px 30px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+
+.theme-dark .parchment-bubble-kiro {
+  background-color: transparent;
+  box-shadow: none;
+  color: #2A1810;
+  border-radius: 0;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 1px;
+  border-image-source: url("/parchment-kiro.png");
+  border-image-slice: 50 86 72 98 fill;
+  border-image-width: 14px 24px 20px 28px;
+  border-image-repeat: stretch;
+  padding: 12px 24px 14px 30px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+
+/* Chat input bar: same parchment as the cashier bubble (Dark mode only). */
+.theme-dark .parchment-input {
+  background-color: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  color: #2A1810;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 1px;
+  border-image-source: url("/parchment-user.png");
+  border-image-slice: 48 92 58 108 fill;
+  border-image-width: 14px 28px 16px 32px;
+  border-image-repeat: stretch;
+  padding: 12px 24px 14px 30px;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
+}
+
+/* ============================================================
+   HANGING BAT SEND BUTTON (Dark mode)
+   ============================================================ */
+@keyframes bat-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50%      { transform: rotate(5deg); }
+}
+
+
+/* ============================================================
+   PUMPKIN BURN-AND-CLEAR (Dark mode)
+   ============================================================ */
+@keyframes pumpkin-ignite {
+  0%   { transform: scale(1) rotate(0deg); }
+  10%  { transform: scale(1.12) rotate(-9deg); }
+  20%  { transform: scale(1.15) rotate(8deg); }
+  32%  { transform: scale(1.18) rotate(-7deg); }
+  45%  { transform: scale(1.15) rotate(6deg); }
+  60%  { transform: scale(1.12) rotate(-4deg); }
+  80%  { transform: scale(1.06) rotate(2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes flame-burst {
+  0%   { transform: scaleY(0.15) scaleX(0.6); opacity: 0; }
+  14%  { transform: scaleY(1.2) scaleX(1.05); opacity: 1; }
+  30%  { transform: scaleY(0.95) scaleX(1); opacity: 1; }
+  70%  { transform: scaleY(1.05) scaleX(0.95); opacity: 1; }
+  100% { transform: translateY(-12px) scaleY(0.5) scaleX(0.6); opacity: 0; }
+}
+
+@keyframes flame-flicker {
+  from { transform: scale(1, 1) skewX(-4deg); }
+  to   { transform: scale(0.9, 1.08) skewX(4deg); }
+}
+
+@keyframes flame-core {
+  from { transform: scale(1, 1); opacity: 1; }
+  to   { transform: scale(0.82, 1.12); opacity: 0.75; }
+}
+
+@keyframes ember-rise {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0; }
+  12%  { opacity: 1; }
+  100% { transform: translate(var(--ember-x, 0px), var(--ember-y, -110px)) scale(0.3); opacity: 0; }
+}
+
+@keyframes parchment-burn {
+  0% {
+    filter: none;
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  25% {
+    filter: brightness(1.25) sepia(0.6) saturate(2.2) hue-rotate(-12deg)
+      drop-shadow(0 0 10px rgba(255, 110, 20, 0.9));
+    clip-path: inset(0 0 8% 0);
+  }
+  60% {
+    filter: brightness(0.45) sepia(1) contrast(1.6) drop-shadow(0 0 6px rgba(255, 80, 10, 0.7));
+    clip-path: inset(0 0 48% 0);
+    transform: translateY(-10px) scale(0.95);
+    opacity: 0.85;
+  }
+  100% {
+    filter: brightness(0.2) sepia(1) contrast(2);
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-28px) scale(0.86);
+    opacity: 0;
+  }
+}
+
+/* Per-bubble stagger comes from the --burn-delay variable set by a utility class. */
+.theme-dark .parchment-burning {
+  animation: parchment-burn 720ms ease-in var(--burn-delay, 0ms) forwards;
+  transform-origin: center bottom;
+}

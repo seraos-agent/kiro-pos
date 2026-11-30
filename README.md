@@ -1,0 +1,130 @@
+![KIRO POS](public/kiro-pos-logo.jpg)
+
+# KIRO POS
+
+**Conversational Adaptive POS Core** · Kiroween 2026 · Category: **Skeleton Crew**
+
+KIRO POS is a web point-of-sale built around one lean core engine. The same engine, cart math, stock rules, checkout, shift reports and Kiro Chat power two independent apps: a café (`/cafe`) and a retail store (`/retail`). Cashiers can work through the usual POS screen or type commands in plain English to the Kiro Chat (use **Ask Kiro** on the POS screen for a quick drawer). Sensitive actions never run from chat alone. They wait for explicit approval on a **Proposal Card**.
+
+Built with Next.js (App Router), TypeScript (`strict`), Tailwind CSS v4, shadcn/ui and Zustand. Currency is USD and the UI language is English.
+
+---
+
+## Skeleton Crew Architecture
+
+One core engine, many verticals. A preset (`fnb` or `retail`) only selects which modules are switched on and which pricing rules apply. Nothing in the core is forked.
+
+| | `/cafe` KIRO Café & F&B | `/retail` KIRO Retail Store |
+|---|---|---|
+| Preset | `fnb` | `retail` |
+| Active modules | Dine-In, Table, Kitchen Ticket | Barcode, SKU, Fast Checkout |
+| Service charge | 5% of discounted net | None |
+| Tax | 10% of (discounted net + service charge) | 10% of discounted net |
+| Kitchen ticket | Yes | Never |
+| Seed catalog | 12 products (Coffee, Non-Coffee, Food, Pastry) | 12 products (Beverages, Snacks, Accessories, Daily Needs) |
+| Shared with the other app | Cart, stock, discounts, split payment, receipts, shifts, reports, Kiro Chat, themes | Same |
+
+Totals always follow one order: item discounts, then order discount, then service charge, then tax. Every amount is rounded half-up to 2 decimals.
+
+### Add a third vertical (for example Pharmacy or Salon)
+
+1. Extend the `Preset` type (`src/types/intent.types.ts` and `BusinessPreset` in `src/store/ui-store.ts`) with the new id, such as `"pharmacy"`.
+2. Add its rules next to the existing ones: service charge and tax in `computeTotals` (`src/store/cart-store.ts`) and the store name constant.
+3. Add seed products with `preset: "pharmacy"` in `src/lib/seed-catalog.ts`.
+4. Define its module list beside `CAFE_MODULES` and `RETAIL_MODULES` in `src/lib/shift-labels.utils.ts`, and show it in the Skeleton Crew Blueprint card.
+5. Add a route folder `src/app/pharmacy/page.tsx` that renders the shared layout with the new preset.
+6. Update `scripts/pos-mcp-server.mjs` so the MCP tools know the new preset.
+
+The cart, checkout, shifts, reports and Kiro Chat need no changes.
+
+---
+
+## Judge Quick Demo Guide
+
+Run the app (see [Run Locally](#run-locally)), then open:
+
+- **`http://localhost:3000/cafe`**: KIRO Café. Add drinks and food, pick variants (Regular/Large), see the 5% service charge, and send a kitchen ticket.
+- **`http://localhost:3000/retail`**: KIRO Retail. Fast checkout with no service charge and no kitchen ticket.
+
+### Kiro Chat commands
+
+Direct actions run immediately and answer with a Result Card:
+
+- Add or change items: `add 2 espresso`, `remove espresso`
+- Hold a bill: `hold bill`
+- Read actions: stock check, product search, cart contents, sales summary
+- Switch preset or theme: `light mode`, `dark mode`, `kiroween mode`
+
+Sensitive actions only create a **Proposal Card** with Approve and Reject buttons. Nothing changes until the cashier approves:
+
+- Order discount: `discount 10%`
+- Checkout: `checkout cash 50`
+- Clear cart: `clear cart`
+- Void the last transaction
+
+Rejecting a card executes nothing. A card still pending after a reload is expired as rejected.
+
+### Other things to try
+
+- **Supervisor PIN:** voiding a transaction in Shift & Reports asks for the demo PIN `1234`.
+- **Themes:** two modes, Light (clean minimalist) and Dark (Kiroween Midnight Glass, default), switchable from the sidebar or Settings. Older saved `kiroween` settings load as Dark.
+- **Reset Demo Data:** Settings has a Reset Demo Data button that restores catalog, stock, shifts and transactions to the starting state.
+
+---
+
+## How We Built This with Kiro
+
+Everything lives in [`.kiro/`](.kiro/).
+
+**Steering docs (5)** in `.kiro/steering/`
+- `product.md`: product vision and UX targets (always included)
+- `tech.md`: tech stack and code standards (always included)
+- `structure.md`: folder layout and naming conventions (always included)
+- `pos-rules.md`: totals order, stock, payment and invoice rules (`fileMatch`: `src/components/pos/**`, `src/store/**`)
+- `chat-safety.md`: approval rules for Kiro Chat (`fileMatch`: `src/components/chat/**`, `src/lib/chat/**`)
+
+**Specs (4)** in `.kiro/specs/`, each with requirements, design and tasks
+- `core-pos`: catalog, cart, discounts, stock, held bills
+- `chat-copilot`: command engine, Result Cards, Proposal Cards
+- `checkout-receipt`: split payment, receipts, kitchen tickets, invoice IDs
+- `shift-reports-settings`: shifts, cash movements, reports, supervisor void, settings
+
+**Agent Hooks (2)** in `.kiro/hooks/`
+- `typecheck-on-save.json`: runs `npx tsc --noEmit` after saving any `.ts` or `.tsx` file.
+- `pos-safety-audit.json`: after saving files in `src/store`, `src/components/pos` or `src/components/chat`, the agent checks for no `any`, `tabular-nums` on every price, and that sensitive chat actions still go through a Proposal Card.
+
+**Custom MCP Server (1)**: `scripts/pos-mcp-server.mjs`, registered as `kiro-pos-tools` in `.kiro/settings/mcp.json`. It is plain Node.js ESM with zero dependencies and speaks JSON-RPC 2.0 over stdio. Tools:
+- `list_skeleton_presets`: presets, routes, active modules, tax and service rules
+- `search_seed_catalog`: search `src/lib/seed-catalog.ts` by keyword, category or preset
+- `simulate_pos_totals`: subtotal, discounts, service charge, tax and grand total using the official formula
+
+`.kiro/settings/mcp.json` should contain:
+
+```json
+{
+  "mcpServers": {
+    "kiro-pos-tools": {
+      "command": "node",
+      "args": ["scripts/pos-mcp-server.mjs"],
+      "disabled": false
+    }
+  }
+}
+```
+
+---
+
+## Run Locally
+
+Requires Node.js 20 or newer.
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm run lint     # ESLint
+```
+
+## License
+
+Released under the [MIT License](LICENSE).

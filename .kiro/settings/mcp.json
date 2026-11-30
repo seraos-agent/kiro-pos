@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "kiro-pos-tools": {
+      "command": "node",
+      "args": ["scripts/pos-mcp-server.mjs"],
+      "disabled": false
+    }
+  }
+}
