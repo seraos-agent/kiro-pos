@@ -1,11 +1,10 @@
 import type { Metadata } from "next"
-
-import { AppShell } from "@/components/layout/app-shell"
+import { RetailApp } from "@apps/retail-pos/retail-app"
 
 export const metadata: Metadata = {
   title: "KIRO Retail App",
 }
 
 export default function RetailPage() {
-  return <AppShell initialPreset="retail" />
+  return <RetailApp />
 }

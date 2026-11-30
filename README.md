@@ -34,14 +34,41 @@ One core engine, many verticals. A preset (`fnb` or `retail`) only selects which
 
 Totals always follow one order: item discounts, then order discount, then service charge, then tax. Every amount is rounded half-up to 2 decimals.
 
+### Folder structure
+
+The two apps are separate folders at the repo root. Each one holds its own entry component, config and catalog. The shared engine stays in `src/`.
+
+```
+kiro-pos/
+├── apps/
+│   ├── cafe-pos/          # App 1: KIRO Café & F&B  (/cafe)
+│   │   ├── README.md
+│   │   ├── cafe-app.tsx   # <CafeApp /> -> <AppShell initialPreset="fnb" />
+│   │   ├── app.config.ts  # store name, route, service 5%, tax 10%, modules
+│   │   └── catalog.ts     # CAFE_CATALOG (12 products)
+│   └── retail-pos/        # App 2: KIRO Retail Store  (/retail)
+│       ├── README.md
+│       ├── retail-app.tsx # <RetailApp /> -> <AppShell initialPreset="retail" />
+│       ├── app.config.ts  # store name, route, service 0%, tax 10%, modules
+│       └── catalog.ts     # RETAIL_CATALOG (12 products)
+├── src/
+│   ├── app/               # routes: /, /cafe, /retail (thin pages that render the apps above)
+│   ├── components/        # shared UI: pos, chat, shift, settings, layout
+│   ├── lib/               # shared engine helpers; seed-catalog.ts merges both catalogs
+│   ├── store/             # Zustand stores (cart, catalog, shift, chat)
+│   └── types/
+├── scripts/pos-mcp-server.mjs
+└── .kiro/                 # steering, specs, hooks, MCP config
+```
+
 ### Add a third vertical (for example Pharmacy or Salon)
 
 1. Extend the `Preset` type (`src/types/intent.types.ts` and `BusinessPreset` in `src/store/ui-store.ts`) with the new id, such as `"pharmacy"`.
 2. Add its rules next to the existing ones: service charge and tax in `computeTotals` (`src/store/cart-store.ts`) and the store name constant.
-3. Add seed products with `preset: "pharmacy"` in `src/lib/seed-catalog.ts`.
+3. Create `apps/pharmacy-pos/` with a `catalog.ts` (products with `preset: "pharmacy"`), an `app.config.ts` and a `pharmacy-app.tsx`, then merge its catalog in `src/lib/seed-catalog.ts`.
 4. Define its module list beside `CAFE_MODULES` and `RETAIL_MODULES` in `src/lib/shift-labels.utils.ts`, and show it in the Skeleton Crew Blueprint card.
-5. Add a route folder `src/app/pharmacy/page.tsx` that renders the shared layout with the new preset.
-6. Update `scripts/pos-mcp-server.mjs` so the MCP tools know the new preset.
+5. Add a route folder `src/app/pharmacy/page.tsx` that renders `<PharmacyApp />`.
+6. Update `scripts/pos-mcp-server.mjs` (preset list and `CATALOG_SOURCES`) so the MCP tools know the new preset.
 
 The cart, checkout, shifts, reports and Kiro Chat need no changes.
 
@@ -104,7 +131,7 @@ Everything lives in [`.kiro/`](.kiro/).
 
 **Custom MCP Server (1)**: `scripts/pos-mcp-server.mjs`, registered as `kiro-pos-tools` in `.kiro/settings/mcp.json`. It is plain Node.js ESM with zero dependencies and speaks JSON-RPC 2.0 over stdio. Tools:
 - `list_skeleton_presets`: presets, routes, active modules, tax and service rules
-- `search_seed_catalog`: search `src/lib/seed-catalog.ts` by keyword, category or preset
+- `search_seed_catalog`: search `apps/cafe-pos/catalog.ts` and `apps/retail-pos/catalog.ts` (24 products) by keyword, category or preset
 - `simulate_pos_totals`: subtotal, discounts, service charge, tax and grand total using the official formula
 
 `.kiro/settings/mcp.json` should contain:

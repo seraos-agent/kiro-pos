@@ -8,7 +8,10 @@ import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
-const SEED_PATH = resolve(ROOT, "src/lib/seed-catalog.ts")
+const CATALOG_SOURCES = [
+  { path: resolve(ROOT, "apps/cafe-pos/catalog.ts"), exportName: "CAFE_CATALOG" },
+  { path: resolve(ROOT, "apps/retail-pos/catalog.ts"), exportName: "RETAIL_CATALOG" },
+]
 const PROTOCOL_VERSION = "2024-11-05"
 const SERVER_INFO = { name: "kiro-pos-tools", version: "1.0.0" }
 
@@ -43,11 +46,11 @@ function roundHalfUp(value) {
   return rounded === 0 ? 0 : sign * rounded
 }
 
-// ── Seed catalog parsing (read from the TypeScript source) ───────────────────
-function loadCatalog() {
-  const src = readFileSync(SEED_PATH, "utf8")
-  const start = src.indexOf("export const SEED_CATALOG")
-  if (start === -1) throw new Error("SEED_CATALOG not found in seed-catalog.ts")
+// ── Catalog parsing (read from apps/*/catalog.ts) ───────────────────
+function parseCatalogFile({ path, exportName }) {
+  const src = readFileSync(path, "utf8")
+  const start = src.indexOf(`export const ${exportName}`)
+  if (start === -1) throw new Error(`${exportName} not found in ${path}`)
   const body = src.slice(src.indexOf("[", src.indexOf("=", start)))
   const products = []
   const blockRe = /^ {2}\{\r?\n([\s\S]*?)^ {2}\},/gm
@@ -76,6 +79,10 @@ function loadCatalog() {
     if (product.id) products.push(product)
   }
   return products
+}
+
+function loadCatalog() {
+  return CATALOG_SOURCES.flatMap(parseCatalogFile)
 }
 
 function effectivePrice(product, variantId) {
@@ -113,7 +120,7 @@ const TOOLS = [
   {
     name: "search_seed_catalog",
     description:
-      "Search products in src/lib/seed-catalog.ts by keyword, category, or preset. All filters are optional.",
+      "Search products in apps/cafe-pos/catalog.ts and apps/retail-pos/catalog.ts by keyword, category, or preset. All filters are optional.",
     inputSchema: {
       type: "object",
       properties: {
