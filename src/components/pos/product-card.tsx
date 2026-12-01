@@ -8,6 +8,7 @@ import { useCartStore } from "@/store/cart-store"
 import { formatPrice, cn } from "@/lib/utils"
 import { PRODUCT_CARD_LABELS } from "@/lib/pos-labels.utils"
 import { VariantModal } from "@/components/pos/variant-modal"
+import { ProductActions } from "@/components/pos/product-actions"
 
 interface ProductCardProps {
   product: Product
@@ -57,12 +58,12 @@ export function ProductCard({ product, viewMode }: ProductCardProps) {
 
   if (viewMode === "list") {
     return (
-      <>
+      <div className="group/card relative">
         <button
           onClick={handleTap}
           disabled={isOos}
           className={cn(
-            "group w-full flex items-center gap-3.5 p-2.5 rounded-xl border border-border",
+            "group w-full flex items-center gap-3.5 p-2.5 pr-[5.25rem] rounded-xl border border-border",
             "bg-surface hover:bg-surface-alt hover:border-accent/40 transition-colors text-left",
             isOos && "opacity-40 pointer-events-none"
           )}
@@ -108,18 +109,22 @@ export function ProductCard({ product, viewMode }: ProductCardProps) {
             <Plus size={14} />
           </span>
         </button>
+        <ProductActions
+          product={product}
+          className="absolute right-2.5 top-1/2 -translate-y-1/2"
+        />
         {variantModal}
-      </>
+      </div>
     )
   }
 
   return (
-    <>
+    <div className="group/card relative">
       <button
         onClick={handleTap}
         disabled={isOos}
         className={cn(
-          "group flex flex-col rounded-2xl border border-border bg-surface",
+          "group flex h-full w-full flex-col rounded-2xl border border-border bg-surface",
           "hover:border-accent/40 hover:shadow-md transition-all text-left overflow-hidden",
           isOos && "opacity-40 pointer-events-none"
         )}
@@ -180,7 +185,11 @@ export function ProductCard({ product, viewMode }: ProductCardProps) {
           </div>
         </div>
       </button>
+      {/* Overlay sized like the photo (4:3), so the button sits at the photo's bottom-right corner. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[4/3]">
+        <ProductActions product={product} className="pointer-events-auto absolute bottom-2 right-2" />
+      </div>
       {variantModal}
-    </>
+    </div>
   )
 }

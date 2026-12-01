@@ -148,6 +148,9 @@ export const RESULT_LABELS = {
   invoice: "Invoice",
   transactions: "Transactions",
   grandTotal: "Grand Total",
+  productAdded: "Product added",
+  productRestocked: "Stock updated",
+  stockLabel: "Stock",
 } as const
 
 /** Assistant reply texts for Direct_Actions and choice flows. */
@@ -171,6 +174,33 @@ export const REPLY_LABELS = {
   tableLabel: (n: number): string => `Table ${n}`,
   unrecognizedWithExamples: (examples: readonly string[]): string =>
     `${CHAT_LABELS.unrecognized}\n${examples.map((e) => `• ${e}`).join("\n")}`,
+} as const
+
+/** Labels for the real-AI path (/api/chat) and its status badge. */
+export const AI_LABELS = {
+  badgeLocal: "Local Engine",
+  badgeAiFallbackModel: "AI",
+  badgeAriaLabel: (label: string): string => `Chat engine: ${label}`,
+  settingsTitle: "Kiro Chat Engine",
+  settingsActive:
+    "Real AI is on. Free-form questions go to the model, and sensitive actions still need your approval on a Proposal Card.",
+  settingsLocal:
+    "No AI key is set, so Kiro Chat uses the built-in local command engine. Everything works offline.",
+  settingsUnknown: "Checking the chat engine…",
+  /** Plain replies when an AI action cannot be applied. Nothing is changed. */
+  invalidAction: "I couldn't apply that. Nothing was changed.",
+  unknownProduct: "I couldn't find that product in the catalog. Nothing was changed.",
+  needsVariant: (productName: string): string => `Which variant of ${productName} would you like?`,
+  unknownVariant: (productName: string): string =>
+    `That variant of ${productName} doesn't exist. Nothing was changed.`,
+  invalidQuantity: "Quantity must be a whole number of 1 or more.",
+  invalidDiscount: "That discount value is not valid. Nothing was changed.",
+  discountEmptyCart: "The cart is empty. Add items before applying a discount.",
+  invalidPayment: "That payment method is not valid. Nothing was changed.",
+  invalidProduct: "The product details are not valid. Nothing was changed.",
+  duplicateProduct: (name: string): string => `${name} already exists in this catalog.`,
+  productAdded: "Product added to the catalog.",
+  productRestocked: "Stock updated.",
 } as const
 
 export const THEME_NAMES: Record<"light" | "dark", string> = {

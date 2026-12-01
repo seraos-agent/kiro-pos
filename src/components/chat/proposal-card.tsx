@@ -27,11 +27,18 @@ const STATUS_LABELS: Record<ProposalStatus, string> = {
   REJECTED: PROPOSAL_LABELS.statusRejected,
 }
 
+/** Dark-mode overrides use deeper inks so the badges stay readable on parchment. */
 const STATUS_CLASSES: Record<ProposalStatus, string> = {
-  PENDING: "border-primary/40 bg-primary/10 text-primary",
-  APPROVED: "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  REJECTED: "border-destructive/40 bg-destructive/10 text-destructive",
+  PENDING:
+    "border-primary/40 bg-primary/10 text-primary dark:border-[#4C2A85]/45 dark:bg-[#4C2A85]/10 dark:text-[#4C2A85]",
+  APPROVED:
+    "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:border-emerald-700/45 dark:bg-emerald-700/10 dark:text-emerald-800",
+  REJECTED:
+    "border-destructive/40 bg-destructive/10 text-destructive dark:border-red-800/40 dark:bg-red-800/10 dark:text-red-800",
 }
+
+/** Section divider: plain line in Light mode, dashed sepia ink on parchment in Dark mode. */
+const DIVIDER = "border-t border-border/60 dark:border-dashed dark:border-[#8B5E3C]/35"
 
 function buildRows(proposal: ProposalCardData): DetailRow[] {
   const { params } = proposal
@@ -65,6 +72,11 @@ function getDetailText(proposal: ProposalCardData): string | null {
   return null
 }
 
+/**
+ * Approval card for sensitive actions. In Dark mode it is a parchment scroll like Kiro's
+ * reply bubble (.parchment-bubble-kiro overrides background, border, radius, padding, shadow);
+ * Approve stays a glowing purple button so the decision is unmistakable.
+ */
 export function ProposalCard({ proposal }: ProposalCardProps) {
   const approveProposal = useChatStore((s) => s.approveProposal)
   const rejectProposal = useChatStore((s) => s.rejectProposal)
@@ -78,23 +90,25 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
   return (
     <div
       className={cn(
-        "w-full max-w-sm overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm",
+        "parchment-bubble-kiro w-full max-w-sm overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm",
         isPending ? "border-primary/40" : "border-border"
       )}
     >
-      <div className="flex items-start gap-3 p-4">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+      <div className="flex items-start gap-3 p-4 dark:px-0 dark:pb-2 dark:pt-0">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:bg-[#4C2A85]/12 dark:text-[#4C2A85]">
           <ShieldCheck className="size-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold leading-tight">{proposal.title}</h3>
+            <h3 className="text-sm font-semibold leading-tight dark:font-spooky dark:text-base dark:font-normal dark:tracking-wide dark:text-[#2A1810]">
+              {proposal.title}
+            </h3>
             <Badge variant="outline" className={cn(STATUS_CLASSES[proposal.status])}>
               {STATUS_LABELS[proposal.status]}
             </Badge>
           </div>
           {isPending && (
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground dark:text-[#6E4A32]">
               {PROPOSAL_LABELS.needsApproval}
             </p>
           )}
@@ -102,19 +116,27 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
       </div>
 
       {(rows.length > 0 || detailText) && (
-        <div className="space-y-1.5 border-t border-border/60 px-4 py-3 text-sm">
-          {detailText && <p className="text-muted-foreground">{detailText}</p>}
+        <div className={cn("space-y-1.5 px-4 py-3 text-sm dark:px-0 dark:py-2", DIVIDER)}>
+          {detailText && (
+            <p className="text-muted-foreground dark:font-spooky dark:text-base dark:tracking-wide dark:text-[#5C3B24]">
+              {detailText}
+            </p>
+          )}
           {rows.map((row) => (
             <div key={row.label} className="flex items-center justify-between gap-3">
-              <span className="text-muted-foreground">{row.label}</span>
-              <span className="font-medium tabular-nums">{row.value}</span>
+              <span className="text-muted-foreground dark:font-spooky dark:text-base dark:tracking-wide dark:text-[#5C3B24]">
+                {row.label}
+              </span>
+              <span className="font-medium tabular-nums dark:font-semibold dark:text-[#2A1810]">
+                {row.value}
+              </span>
             </div>
           ))}
         </div>
       )}
 
       {proposal.expired && (
-        <p className="border-t border-border/60 px-4 py-3 text-xs text-muted-foreground">
+        <p className={cn("px-4 py-3 text-xs text-muted-foreground dark:px-0 dark:py-2 dark:text-[#6E4A32]", DIVIDER)}>
           {PROPOSAL_LABELS.expiredNote}
         </p>
       )}
@@ -122,18 +144,18 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
       {showFailure && (
         <p
           role="alert"
-          className="border-t border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive"
+          className="border-t border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive dark:mt-1 dark:rounded-md dark:border-red-800/30 dark:bg-red-800/10 dark:px-2 dark:py-2 dark:text-red-800"
         >
           {proposal.failureReason}
         </p>
       )}
 
       {isPending && !proposal.expired && (
-        <div className="flex gap-2 border-t border-border/60 p-3">
+        <div className={cn("flex gap-2 p-3 dark:px-0 dark:pb-0 dark:pt-2.5", DIVIDER)}>
           <Button
             type="button"
             size="sm"
-            className="flex-1"
+            className="flex-1 dark:shadow-[0_0_14px_rgba(124,92,255,0.55)]"
             aria-label={PROPOSAL_LABELS.approveAriaLabel}
             onClick={() => approveProposal(proposal.id)}
           >
@@ -144,7 +166,7 @@ export function ProposalCard({ proposal }: ProposalCardProps) {
             type="button"
             size="sm"
             variant="outline"
-            className="flex-1"
+            className="flex-1 dark:border-[#8B5E3C]/55 dark:bg-transparent dark:text-[#2A1810] dark:hover:bg-[#8B5E3C]/15 dark:hover:text-[#2A1810]"
             aria-label={PROPOSAL_LABELS.rejectAriaLabel}
             onClick={() => rejectProposal(proposal.id)}
           >

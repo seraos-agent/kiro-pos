@@ -4,6 +4,7 @@ import { CheckCheck } from "lucide-react"
 import { ChoiceChips } from "@/components/chat/choice-chips"
 import { PumpkinWatermark } from "@/components/chat/pumpkin-watermark"
 import { ProposalCard } from "@/components/chat/proposal-card"
+import { RichText } from "@/components/chat/rich-text"
 import { ResultCard } from "@/components/chat/result-card"
 import { cn } from "@/lib/utils"
 import { useChatStore } from "@/store/chat-store"
@@ -71,14 +72,18 @@ export function MessageBubble({ message }: MessageBubbleProps) {
             {mergedCard ? (
               <>
                 {message.text && (
-                  <p className="wrap-break-word whitespace-pre-wrap">{message.text}</p>
+                  <p className="wrap-break-word whitespace-pre-wrap dark:font-spooky dark:text-base dark:tracking-wide">
+                    {isCashier ? message.text : <RichText text={message.text} />}
+                  </p>
                 )}
                 <ResultCard data={mergedCard} variant="parchment" omitLine={message.text} />
                 {stamp && <div className="mt-1 flex justify-end">{stamp}</div>}
               </>
             ) : (
               <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-0.5">
-                <p className="min-w-0 wrap-break-word whitespace-pre-wrap">{message.text}</p>
+                <p className="min-w-0 wrap-break-word whitespace-pre-wrap dark:font-spooky dark:text-base dark:tracking-wide">
+                  {isCashier ? message.text : <RichText text={message.text} />}
+                </p>
                 {stamp && <div className="ml-auto">{stamp}</div>}
               </div>
             )}

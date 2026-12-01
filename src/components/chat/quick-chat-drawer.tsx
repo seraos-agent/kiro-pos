@@ -2,6 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog"
 import { Trash2, X } from "lucide-react"
+import { AiStatusBadge } from "@/components/chat/ai-status-badge"
 import { ChatInput } from "@/components/chat/chat-input"
 import { KiroGhostIcon } from "@/components/chat/kiro-ghost-icon"
 import { PumpkinClearButton } from "@/components/chat/pumpkin-clear-button"
@@ -43,9 +44,12 @@ export function QuickChatDrawer({ open, onOpenChange }: QuickChatDrawerProps) {
                 <KiroGhostIcon className="size-4" />
               </span>
               <div className="min-w-0">
-                <Dialog.Title className="text-base font-semibold leading-tight text-foreground">
-                  {CHAT_LABELS.drawerTitle}
-                </Dialog.Title>
+                <div className="flex items-center gap-2">
+                  <Dialog.Title className="text-base font-semibold leading-tight text-foreground">
+                    {CHAT_LABELS.drawerTitle}
+                  </Dialog.Title>
+                  <AiStatusBadge />
+                </div>
                 <p className="truncate text-xs text-muted-foreground">
                   {CHAT_LABELS.drawerDescription}
                 </p>

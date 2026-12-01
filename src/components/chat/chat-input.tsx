@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { SendHorizontal, Sparkles, Trash2 } from "lucide-react"
 import { BatSendButton, type BatSendHandle } from "@/components/chat/bat-send-button"
+import { CandleIcon } from "@/components/chat/candle-icon"
 import { KiroGhostIcon } from "@/components/chat/kiro-ghost-icon"
 import { PumpkinClearButton } from "@/components/chat/pumpkin-clear-button"
 import { Button } from "@/components/ui/button"
@@ -79,7 +80,9 @@ export function ChatInput({ showClearButton = true }: ChatInputProps = {}) {
         <div
           role="menu"
           aria-label={CHAT_LABELS.examplesAriaLabel}
-          className="absolute bottom-full left-0 z-20 mb-2 flex w-full max-w-sm flex-col gap-0.5 rounded-2xl border border-border bg-popover p-1.5 shadow-xl dark:border-accent/35 dark:bg-surface/85 dark:shadow-[0_0_24px_rgba(124,92,255,0.18)] dark:backdrop-blur-xl"
+          // Dark mode: a parchment scroll like Kiro's reply bubble (.parchment-bubble-kiro overrides
+          // the background, border, radius, padding, and shadow). Light mode keeps the clean card.
+          className="parchment-bubble-kiro absolute bottom-full left-0 z-20 mb-2 flex w-full max-w-sm flex-col gap-0.5 rounded-2xl border border-border bg-popover p-1.5 shadow-xl"
         >
           {getExampleCommands(preset).map((command) => (
             <button
@@ -87,9 +90,10 @@ export function ChatInput({ showClearButton = true }: ChatInputProps = {}) {
               type="button"
               role="menuitem"
               onClick={() => pickExample(command)}
-              className="flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-accent/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+              className="flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-accent/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 dark:rounded-lg dark:font-spooky dark:text-base dark:tracking-wide dark:text-[#2A1810] dark:hover:bg-[#8B5E3C]/15 dark:hover:text-[#4C2A85] dark:focus-visible:ring-[#8B5E3C]/50"
             >
-              <Sparkles className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <Sparkles className="size-3.5 shrink-0 text-accent dark:hidden" aria-hidden="true" />
+              <CandleIcon still className="hidden h-5 w-auto shrink-0 dark:block" />
               {command}
             </button>
           ))}
@@ -104,9 +108,11 @@ export function ChatInput({ showClearButton = true }: ChatInputProps = {}) {
           aria-label={CHAT_LABELS.examplesButtonAriaLabel}
           aria-haspopup="menu"
           aria-expanded={examplesOpen}
-          className="shrink-0 rounded-full text-accent hover:text-accent dark:text-[#4C2A85] dark:hover:bg-[#2A1810]/10 dark:hover:text-[#4C2A85]"
+          className="shrink-0 rounded-full text-accent hover:text-accent dark:h-12 dark:w-9 dark:rounded-xl dark:text-[#4C2A85] dark:hover:bg-[#2A1810]/10 dark:hover:text-[#4C2A85]"
         >
-          <KiroGhostIcon className="size-5!" />
+          {/* Light mode keeps the Kiro ghost; Dark mode shows a living candle. */}
+          <KiroGhostIcon className="size-5! dark:hidden" />
+          <CandleIcon className="hidden h-11! w-auto! dark:block" />
         </Button>
         <textarea
           value={value}
@@ -115,7 +121,7 @@ export function ChatInput({ showClearButton = true }: ChatInputProps = {}) {
           rows={1}
           placeholder={INPUT_PLACEHOLDER_BY_PRESET[preset]}
           aria-label={CHAT_LABELS.inputAriaLabel}
-          className="field-sizing-content max-h-40 min-h-14 flex-1 resize-none bg-transparent px-1 py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground dark:text-[#2A1810] dark:placeholder:text-[#7A5438]"
+          className="field-sizing-content max-h-40 min-h-14 flex-1 resize-none bg-transparent px-1 py-3 text-sm text-foreground outline-none caret-foreground focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 placeholder:text-muted-foreground dark:caret-[#2A1810] dark:font-spooky dark:text-base dark:tracking-wide dark:text-[#2A1810] dark:placeholder:text-[#7A5438]"
         />
         {/* Clear chat sits on the right, just left of the send control. */}
         {showClearButton && hasMessages && (

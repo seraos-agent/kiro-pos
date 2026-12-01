@@ -70,7 +70,7 @@ export function ChatStream({ variant = "page" }: ChatStreamProps = {}) {
         {isEmpty && variant === "drawer" && (
           <div className="my-auto flex flex-col items-center gap-4 py-10 text-center">
             <div className="flex size-20 items-center justify-center rounded-3xl bg-accent/10 ring-1 ring-accent/20 dark:bg-surface/60 dark:shadow-[0_0_28px_rgba(124,92,255,0.35)] dark:backdrop-blur-md">
-              <KiroMascot className="size-12" />
+              <KiroMascot className="h-auto w-16" />
             </div>
             <div className="flex flex-col gap-1">
               <h2 className="text-2xl font-bold tracking-tight text-foreground">

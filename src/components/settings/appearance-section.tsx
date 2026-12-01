@@ -1,6 +1,7 @@
 "use client"
 
-import { Coffee, Moon, ShoppingBag, Sun } from "lucide-react"
+import { Coffee, Moon, Palette, ShoppingBag, Sun } from "lucide-react"
+import { SettingsPanel } from "@/components/settings/settings-panel"
 import { useUiStore, type BusinessPreset, type Theme } from "@/store/ui-store"
 import { SETTINGS_LABELS } from "@/lib/shift-labels.utils"
 import { cn } from "@/lib/utils"
@@ -70,10 +71,11 @@ export function AppearanceSection() {
   const setPreset = useUiStore((s) => s.setPreset)
 
   return (
-    <section className="space-y-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
-      <h2 className="text-base font-semibold text-foreground">
-        {SETTINGS_LABELS.appearanceTitle}
-      </h2>
+    <SettingsPanel
+      title={SETTINGS_LABELS.appearanceTitle}
+      description={SETTINGS_LABELS.appearanceDescription}
+      icon={Palette}
+    >
       <OptionGroup
         title={SETTINGS_LABELS.themeGroup}
         options={THEME_OPTIONS}
@@ -86,6 +88,6 @@ export function AppearanceSection() {
         selected={preset}
         onSelect={setPreset}
       />
-    </section>
+    </SettingsPanel>
   )
 }

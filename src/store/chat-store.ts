@@ -1,5 +1,8 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
+import { executeAiAction } from "@/lib/chat/ai-action-executor"
+import { requestAiReply } from "@/lib/chat/ai-chat-client"
+import { buildAiContext, buildAiHistory } from "@/lib/chat/ai-context.utils"
 import {
   APPROVAL_LABELS,
   getExampleCommands,
@@ -43,6 +46,7 @@ import { useCatalogStore } from "@/store/catalog-store"
 import { useHeldBillsStore } from "@/store/held-bills-store"
 import { useTransactionStore } from "@/store/transaction-store"
 import { useUiStore } from "@/store/ui-store"
+import type { AiAction } from "@/types/ai-chat.types"
 import type {
   ChatMessage,
   ChatRole,
@@ -51,6 +55,7 @@ import type {
   ProposalCard,
   ProposalKind,
   ProposalParams,
+  ReplyDraft,
   ResultCardData,
 } from "@/types/chat.types"
 import type { EngineError, EngineSnapshot, Intent, ParseResult } from "@/types/intent.types"
@@ -179,15 +184,6 @@ interface ChatState {
 
 /** How long the pumpkin flame and parchment burn run before the chat is cleared. */
 export const BURN_DURATION_MS = 880
-
-/** What the assistant says back, before ids and timestamps are attached. */
-interface ReplyDraft {
-  text: string
-  resultCard?: ResultCardData
-  choiceOptions?: ChoiceOption[]
-  choiceKind?: "product" | "variant"
-  proposal?: { kind: ProposalKind; title: string; params: ProposalParams }
-}
 
 let pendingReplies = 0
 
@@ -741,6 +737,27 @@ export const useChatStore = create<ChatState>()(
     }))
   }
 
+  /**
+   * Applies a validated AI reply. `propose_*` actions only create PENDING proposals,
+   * exactly like typed sensitive commands. They run later from approveProposal.
+   */
+  const respondAi = (
+    aiReply: string,
+    action: AiAction | null,
+    snapshot: EngineSnapshot
+  ): void => {
+    const execution = executeAiAction(action, aiReply, snapshot)
+    const draft =
+      execution.kind === "draft"
+        ? execution.draft
+        : safeRun({ intent: execution.intent }, snapshot)
+    const { message, proposal } = commitDraft(draft, "")
+    set((state) => ({
+      messages: capMessages([...state.messages, message]),
+      proposals: proposal ? [...state.proposals, proposal] : state.proposals,
+    }))
+  }
+
   return {
     messages: [],
     proposals: [],
@@ -752,21 +769,43 @@ export const useChatStore = create<ChatState>()(
       const trimmed = text.trim()
       if (trimmed.length === 0 || get().isBurning) return
 
+      // History is the conversation before this message.
+      const history = buildAiHistory(get().messages)
       pendingReplies += 1
       set((state) => ({
         messages: capMessages([...resolvePrompts(state.messages), makeMessage("cashier", trimmed)]),
         processing: true,
       }))
 
-      setTimeout(() => {
+      const minDelay = new Promise<void>((resolve) => setTimeout(resolve, PROCESSING_DELAY_MS))
+      void (async () => {
         try {
+          // Real AI first. Any failure (no key, network, timeout, bad JSON) resolves to a fallback.
+          const [ai] = await Promise.all([
+            requestAiReply(trimmed, history, buildAiContext(buildSnapshot())),
+            minDelay,
+          ])
+          // The cart may have changed while waiting, so read the stores again.
           const snapshot = buildSnapshot()
-          respond(trimmed, parseCommand(trimmed, snapshot), snapshot)
+          if (!ai.fallback) {
+            respondAi(ai.reply, ai.action, snapshot)
+          } else {
+            respond(trimmed, parseCommand(trimmed, snapshot), snapshot)
+          }
+        } catch {
+          // Last resort: the local engine never depends on the network.
+          try {
+            const snapshot = buildSnapshot()
+            respond(trimmed, parseCommand(trimmed, snapshot), snapshot)
+          } catch {
+            const { message } = commitDraft({ text: REPLY_LABELS.genericError }, trimmed)
+            set((state) => ({ messages: capMessages([...state.messages, message]) }))
+          }
         } finally {
           pendingReplies -= 1
           set({ processing: pendingReplies > 0 })
         }
-      }, PROCESSING_DELAY_MS)
+      })()
     },
 
     selectChoice: (messageId, optionId) => {

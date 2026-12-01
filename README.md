@@ -150,6 +150,28 @@ Everything lives in [`.kiro/`](.kiro/).
 
 ---
 
+## Environment Variables / AI Integration
+
+Kiro Chat supports **Real AI** through Qwen 3.8 Flash, or any OpenAI-compatible API, using the `/api/chat` route handler. The AI is optional. With no API key the app works exactly as before: a built-in local command engine handles every message, so the demo needs no key.
+
+Copy `.env.example` to `.env.local` and fill it in:
+
+```bash
+AI_API_KEY=                # leave empty to use the local engine
+AI_BASE_URL=https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+AI_MODEL=qwen3.8-flash
+```
+
+How it behaves:
+
+- Each chat message goes to `POST /api/chat` first. The key stays on the server and is never sent to the browser. `GET /api/chat` only reports `aiEnabled` and the model name.
+- The AI can chat freely (menu ideas, pairings, today's sales) and run direct actions such as add, remove, hold, add product and restock. Product and variant IDs are checked against the live catalog.
+- Sensitive actions (order discount, checkout, clear cart, void) always become a **Proposal Card** that waits for Approve or Reject, the same as typed commands.
+- With no key, a network error, a 12 second timeout or an unreadable reply, the route returns `{ "fallback": true }` and the local engine answers instead.
+- A small badge in the Ask Kiro drawer and in Settings shows whether the chat uses `Qwen 3.8 Flash` or `Local Engine`.
+
+---
+
 ## Run Locally
 
 Requires Node.js 20 or newer.

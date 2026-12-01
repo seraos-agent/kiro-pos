@@ -79,6 +79,7 @@
 @theme inline {
   --font-sans: var(--font-inter, ui-sans-serif, system-ui, sans-serif);
   --font-halloween: var(--font-creepster, ui-serif, Georgia, serif);
+  --font-spooky: var(--font-mystery-quest, ui-rounded, system-ui, sans-serif);
   --font-brand: var(--font-nunito, ui-rounded, system-ui, sans-serif);
 
   --color-background:          var(--background);
@@ -361,4 +362,36 @@
 .theme-dark .parchment-burning {
   animation: parchment-burn 720ms ease-in var(--burn-delay, 0ms) forwards;
   transform-origin: center bottom;
+}
+
+
+/* ============================================================
+   APP SHELL GLOW (Dark mode)
+   Kiroween wallpaper behind the whole app. Page content covers it,
+   so it only shows through the glass sidebar and on Kiro Chat.
+   ============================================================ */
+.theme-dark .shell-glow {
+  background: var(--background) url("/kiroween-bg.jpg") center / cover no-repeat;
+}
+
+
+/* ============================================================
+   CANDLE (chat input, Dark mode)
+   flame-flicker and flame-core are shared with the pumpkin flame.
+   ============================================================ */
+@keyframes candle-glow {
+  0%, 100% { opacity: 0.7; transform: scale(0.94); }
+  40%      { opacity: 1;   transform: scale(1.06); }
+  70%      { opacity: 0.85; transform: scale(1); }
+}
+
+
+/* ============================================================
+   POS REGISTER: see-through to the app-shell wallpaper (Dark mode)
+   A dark veil keeps products and prices readable; cards stay frosted
+   glass through the `.ambient-bg .bg-surface` rule above.
+   ============================================================ */
+.theme-dark .ambient-bg.pos-wallpaper {
+  background-color: rgba(8, 5, 20, 0.5);
+  background-image: none;
 }

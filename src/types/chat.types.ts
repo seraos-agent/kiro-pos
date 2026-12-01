@@ -63,11 +63,22 @@ export type ResultCardKind =
   | "discount-applied"
   | "cart-cleared"
   | "transaction-voided"
+  | "product-added"
+  | "product-restocked"
 
 export interface ResultCardData {
   kind: ResultCardKind
   lines: string[]
   grandTotal?: number
+}
+
+/** What the assistant says back, before ids and timestamps are attached. */
+export interface ReplyDraft {
+  text: string
+  resultCard?: ResultCardData
+  choiceOptions?: ChoiceOption[]
+  choiceKind?: "product" | "variant"
+  proposal?: { kind: ProposalKind; title: string; params: ProposalParams }
 }
 
 export interface ChatMessage {

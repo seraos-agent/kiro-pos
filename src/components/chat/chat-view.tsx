@@ -9,13 +9,10 @@ import { useChatStore } from "@/store/chat-store"
 export function ChatView() {
   const hasMessages = useChatStore((s) => s.hasHydrated && s.messages.length > 0)
 
+  // Dark mode: transparent so the app-shell Kiroween wallpaper shows and runs seamlessly
+  // under the glass sidebar. Light mode stays clean.
   return (
-    <div className="relative isolate flex h-full min-h-0 flex-col bg-background">
-      {/* Kiroween wallpaper: Dark mode only. Light mode stays clean. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 hidden bg-[url('/kiroween-bg.jpg')] bg-cover bg-center dark:block"
-      />
+    <div className="relative isolate flex h-full min-h-0 flex-col bg-background dark:bg-transparent">
       {/* Empty chat: barely-there tint so the wallpaper stays bright. */}
       <div
         aria-hidden="true"

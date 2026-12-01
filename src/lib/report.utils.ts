@@ -116,3 +116,47 @@ export function downloadCsv(filename: string, csv: string): void {
   document.body.removeChild(anchor)
   URL.revokeObjectURL(url)
 }
+
+export interface PaymentBreakdownRow {
+  method: PaymentMethod
+  amount: number
+  /** Number of today's PAID transactions that used this method. */
+  count: number
+}
+
+const BREAKDOWN_METHODS: readonly PaymentMethod[] = ["Cash", "Card", "QR Pay"]
+
+/**
+ * Takings per payment method for today's PAID transactions. Cash is net of change given,
+ * the same way the shift's expected cash counts it. VOIDED transactions are excluded.
+ */
+export function computePaymentBreakdown(
+  transactions: Transaction[],
+  now: Date = new Date()
+): PaymentBreakdownRow[] {
+  const totals = new Map<PaymentMethod, { amount: number; count: number }>()
+  for (const method of BREAKDOWN_METHODS) totals.set(method, { amount: 0, count: 0 })
+
+  for (const transaction of transactions) {
+    if (transaction.status !== "PAID" || !isSameLocalDate(transaction.timestamp, now)) continue
+    const used = new Set<PaymentMethod>()
+    for (const part of transaction.paymentParts) {
+      const entry = totals.get(part.method)
+      if (!entry) continue
+      // Cash parts hold the amount handed over, so the change given back is taken off below.
+      if (part.method !== "Cash") entry.amount += part.amount
+      used.add(part.method)
+    }
+    const cash = totals.get("Cash")
+    if (cash && used.has("Cash")) cash.amount += transaction.cashTendered - transaction.changeAmount
+    for (const method of used) {
+      const entry = totals.get(method)
+      if (entry) entry.count += 1
+    }
+  }
+
+  return BREAKDOWN_METHODS.map((method) => {
+    const entry = totals.get(method)
+    return { method, amount: roundHalfUp(entry?.amount ?? 0), count: entry?.count ?? 0 }
+  })
+}

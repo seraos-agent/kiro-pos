@@ -10,14 +10,12 @@ interface TransactionListProps {
 export function TransactionList({ transactions, onVoid }: TransactionListProps) {
   if (transactions.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-border bg-surface p-6 text-center text-sm text-muted-foreground">
-        {SHIFT_LABELS.emptyState}
-      </p>
+      <p className="p-8 text-center text-sm text-muted-foreground">{SHIFT_LABELS.emptyState}</p>
     )
   }
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col divide-y divide-border">
       {transactions.map((transaction) => (
         <TransactionRow
           key={transaction.id}

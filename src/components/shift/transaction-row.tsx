@@ -26,7 +26,7 @@ export function TransactionRow({ transaction, onVoid }: TransactionRowProps) {
   const isPaid = transaction.status === "PAID"
 
   return (
-    <li className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
+    <li className="flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-surface-alt/60 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="break-all text-sm font-semibold tabular-nums text-foreground">

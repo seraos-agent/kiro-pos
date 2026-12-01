@@ -45,6 +45,15 @@ export const SHIFT_LABELS = {
   filterPaid: "PAID",
   filterVoided: "VOIDED",
 
+  paymentBreakdownTitle: "Payments today",
+  paymentBreakdownEmpty: "No paid sales yet today.",
+  paymentCount: (count: number): string => (count === 1 ? "1 sale" : `${count} sales`),
+  lastShiftTitle: "Last shift",
+  lastShiftEmpty: "No closed shifts yet.",
+  lastShiftClosed: "Closed",
+  varianceBalanced: "Balanced",
+  transactionsPanelTitle: "Transactions",
+  transactionCount: (count: number): string => (count === 1 ? "1 transaction" : `${count} transactions`),
   emptyState: "No transactions match the selected filters.",
   exportCsv: "Export CSV",
   receipt: "Receipt",
@@ -90,6 +99,7 @@ export const SETTINGS_LABELS = {
   retailModulesTitle: "Retail modules",
 
   appearanceTitle: "Appearance & Preferences",
+  appearanceDescription: "Pick the theme and the business preset used by the register.",
   themeGroup: "Theme",
   presetGroup: "Preset",
   themeLight: "Light",
@@ -98,6 +108,8 @@ export const SETTINGS_LABELS = {
   presetRetail: "KIRO Retail",
 
   demoDataTitle: "Demo Data Control",
+  demoDataDescription:
+    "Start over with the original catalog, stock and an empty history. Theme and preset stay as they are.",
   resetDemoData: "Reset All Demo Data",
   resetConfirmTitle: "Reset all demo data?",
   resetConfirmDescription:

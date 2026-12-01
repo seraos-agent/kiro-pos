@@ -100,6 +100,24 @@ export function buildCartContentsCard(
   }
 }
 
+export function buildProductAddedCard(name: string, price: number, stock: number): ResultCardData {
+  return {
+    kind: "product-added",
+    lines: [
+      RESULT_LABELS.productAdded,
+      `${name} — ${formatPrice(price)}`,
+      `${RESULT_LABELS.stockLabel}: ${stock}`,
+    ],
+  }
+}
+
+export function buildProductRestockedCard(name: string, newStock: number): ResultCardData {
+  return {
+    kind: "product-restocked",
+    lines: [RESULT_LABELS.productRestocked, `${name}: ${newStock}`],
+  }
+}
+
 export function buildHoldConfirmedCard(tableLabel: string, itemCount: number): ResultCardData {
   return {
     kind: "hold-confirmed",

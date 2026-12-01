@@ -54,7 +54,7 @@ export function ActiveShiftStatus({
   const cashOut = sumCashMovements(shift.cashMovements, "out")
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-4 rounded-xl border border-border bg-surface p-5">
+    <div className="flex w-full flex-col gap-4 p-5">
       <div className="flex items-center justify-between gap-2">
         <Badge className="border-success/40 bg-success/15 text-success">
           {SHIFT_LABELS.shiftOpenBadge}

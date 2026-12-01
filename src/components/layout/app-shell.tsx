@@ -45,7 +45,7 @@ export function AppShell({ initialPreset }: AppShellProps = {}) {
 
   return (
     <ThemeProvider>
-      <div className="flex h-screen w-full overflow-hidden bg-background">
+      <div className="shell-glow flex h-screen w-full overflow-hidden bg-background">
         {/* Desktop sidebar — relative container so toggle button positions correctly */}
         <div className="relative hidden md:flex">
           <DesktopSidebar

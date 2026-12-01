@@ -25,13 +25,13 @@ export function MainContent() {
   }
   if (activeView === "shift") {
     return (
-      <main className="ambient-bg flex-1 overflow-y-auto">
+      <main className="flex-1 overflow-hidden">
         <ShiftView />
       </main>
     )
   }
   return (
-    <main className="ambient-bg flex-1 overflow-y-auto">
+    <main className="flex-1 overflow-hidden">
       <SettingsView />
     </main>
   )

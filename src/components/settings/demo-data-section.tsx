@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
-import { CheckCircle2, RotateCcw, X } from "lucide-react"
+import { CheckCircle2, Database, RotateCcw, X } from "lucide-react"
+import { SettingsPanel } from "@/components/settings/settings-panel"
 import { Button } from "@/components/ui/button"
 import { resetDemoData } from "@/lib/demo-reset.utils"
 import { SETTINGS_LABELS } from "@/lib/shift-labels.utils"
@@ -33,11 +34,11 @@ export function DemoDataSection() {
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
-      <h2 className="text-base font-semibold text-foreground">
-        {SETTINGS_LABELS.demoDataTitle}
-      </h2>
-
+    <SettingsPanel
+      title={SETTINGS_LABELS.demoDataTitle}
+      description={SETTINGS_LABELS.demoDataDescription}
+      icon={Database}
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <Button
           type="button"
@@ -110,6 +111,6 @@ export function DemoDataSection() {
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-    </section>
+    </SettingsPanel>
   )
 }
