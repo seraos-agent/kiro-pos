@@ -2,6 +2,12 @@
 
 # KIRO POS
 
+## Demo Video
+
+[![KIRO POS demo video on YouTube](https://i.ytimg.com/vi/8r1gUFw-rpA/hqdefault.jpg)](https://youtu.be/8r1gUFw-rpA)
+
+Watch on YouTube: [KIRO POS: One Skeleton Crew Core, Two POS Apps + Safe AI Copilot | Kiroween 2026](https://youtu.be/8r1gUFw-rpA)
+
 ## Live Demo
 
 - **Main App:** [https://kiro-pos-five.vercel.app/](https://kiro-pos-five.vercel.app/)
