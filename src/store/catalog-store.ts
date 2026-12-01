@@ -147,7 +147,10 @@ function applyFilter(
   if (search.trim()) {
     const q = search.trim().toLowerCase()
     result = result.filter(
-      (p) => p.name.toLowerCase().includes(q) || p.id === search.trim()
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.id === search.trim() ||
+        (p.barcode?.includes(search.trim()) ?? false)
     )
   }
   return result
