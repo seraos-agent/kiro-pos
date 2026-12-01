@@ -32,7 +32,8 @@ The repository has no test runner yet. Task 1.5 adds Vitest and fast-check (opti
     - Follow the pattern in `src/lib/checkout-labels.utils.ts`
     - _Requirements: 1.2, 8.5, 10.4, 13.1, 13.2_
 
-  - [ ]* 1.5 Add test tooling
+  - [x]* 1.5 Add test tooling
+    - Done: `vitest` and `fast-check` are installed, `vitest.config.mts` holds the `@/` and `@apps/` aliases, and `npm test` runs `vitest --run`.
     - Install `vitest` and `fast-check` as devDependencies, add `vitest.config.ts` with the `@/` alias, and add a `test` script (`vitest --run`)
     - _Requirements: 13.8_
 

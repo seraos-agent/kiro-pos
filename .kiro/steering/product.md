@@ -4,44 +4,47 @@ inclusion: always
 
 # Product Vision: KIRO POS
 
-## Apa itu KIRO POS?
-KIRO POS adalah aplikasi kasir modern berbasis web yang menggabungkan antarmuka kasir konvensional dengan sistem **Chat-to-POS** — kasir dapat memberi perintah lewat chat (teks bebas), dan sistem mengeksekusinya sebagai aksi kasir nyata.
+## What is KIRO POS?
+KIRO POS is a modern web point-of-sale that combines a conventional register with **Chat-to-POS**: the cashier types a free-text command in the chat, and the system runs it as a real register action.
 
-Aksi-aksi sensitif (void transaksi, diskon besar, tutup shift) memerlukan konfirmasi eksplisit melalui **action card** di UI, bukan perintah chat langsung.
+Sensitive actions never run from a typed message alone. They wait for explicit approval on a **Proposal Card** in the UI. The four sensitive actions are the order discount, checkout, clear cart and void transaction (see `chat-safety.md`).
 
-## Dua Mode Bisnis (Preset)
-Satu core engine mendukung dua preset yang dapat diaktifkan kapan saja:
+## Skeleton Crew: one core, two apps
+KIRO POS is built for the Kiroween 2026 **Skeleton Crew** category. One lean core engine (the skeleton, in `src/`) powers two independent apps (in `apps/`). Each app is described by an `AppConfig` (store name, route, service charge, tax, feature switches, active modules) plus its own catalog. The skeleton reads the config and never forks per app.
 
-### 🍵 F&B / Kafe (`fnb`)
-- Mendukung dine-in dan takeaway
-- Manajemen meja (table management) dengan open bill
-- Item bisa dimodifikasi (catatan, varian, ukuran)
-- Flow: pilih meja → isi order → kirim ke dapur → bayar
+| | `/cafe` KIRO Café & F&B (`fnb`) | `/retail` KIRO Retail Store (`retail`) |
+|---|---|---|
+| Folder | `apps/cafe-pos` | `apps/retail-pos` |
+| Service charge | 5% | none |
+| Tax | 10% | 10% |
+| Features | tables, dine-in and takeaway, held bills, line notes, kitchen ticket | barcode scan field, fast checkout |
+| Flow | pick a table, fill the order, send to the kitchen, pay | scan or pick products, cart, pay |
 
-### 🛍️ Retail / Toko (`retail`)
-- Scan barcode cepat sebagai input utama
-- Tampilan produk dalam grid atau list
-- Tidak ada meja/open bill — setiap transaksi berdiri sendiri
-- Flow: scan/pilih produk → keranjang → bayar
+Both apps share the cart, stock, discounts, split payment, receipts, shifts, reports, Kiro Chat and themes. Adding a third vertical is described in `docs/ARCHITECTURE.md`.
 
 ## Chat-to-POS
-- Kasir mengetik perintah natural di panel chat (contoh: "tambah es kopi susu 2", "diskon 10%", "tutup meja 3")
-- Sistem menerjemahkan ke aksi dan menampilkan **action card** untuk konfirmasi jika aksi sensitif
-- Riwayat perintah tersimpan dalam sesi shift aktif
+- The cashier writes commands in the chat panel (for example "add 2 espresso", "discount 10%", "hold bill").
+- Direct actions (add, remove, hold, read-only queries, theme and preset switch) run immediately and answer with a Result Card.
+- Sensitive actions create a Proposal Card with Approve and Reject buttons. Nothing changes until the cashier approves.
+- Real AI is optional. With an API key, `/api/chat` sends the message to an OpenAI-compatible model that also understands English and Indonesian. Without a key, or on any failure, a built-in local command engine (English) answers.
+- Chat history is saved in the browser and can be cleared.
 
 ## Target UX
-- **Langsung pakai tanpa login ribet** — cukup pilih preset bisnis saat pertama buka
-- **Responsif** — nyaman di desktop kasir (1280px+), tablet (768px–1024px), dan smartphone (< 768px)
-- **Tema** — mendukung Light, OLED Dark, dan Kiroween; default ke OLED Dark
-- **Performa** — target first interaction < 1 detik, tidak ada loading spinner di aksi kasir biasa
+- **No login.** Open `/cafe` or `/retail` and start working.
+- **Responsive.** Comfortable on a desktop register (1280px and up), a tablet (768px to 1024px) and a phone (below 768px).
+- **Themes.** Two themes: **Light** and **Dark (Kiroween Midnight Glass)**. Dark is the default. A saved legacy `kiroween` setting loads as Dark.
+- **Currency and language.** All amounts are USD. The UI language is English, with labels kept in constants so it can be translated later.
+- **Performance.** First interaction in under 1 second, and no loading spinner on ordinary register actions.
 
-## Arsitektur UI Utama
+## Main UI architecture
+Routes are `/` (preset switcher), `/cafe` and `/retail`. Each one renders the same `AppShell` with its own preset. Inside the shell the sidebar switches between four views using `activeView` in `ui-store`.
+
 ```
 AppShell
-├── Sidebar (navigasi + preset switcher + tema switcher)
+├── Sidebar (navigation, preset switcher, theme switcher)
 └── MainContent
-    ├── /pos     → Tampilan kasir (ProductGrid + CartPanel)
-    ├── /chat    → Chat Copilot (ChatWindow)
-    ├── /shift   → Shift & Laporan
-    └── /settings → Pengaturan
+    ├── pos       → register (ProductGrid + CartPanel)
+    ├── chat      → Kiro Chat
+    ├── shift     → Shift & Reports
+    └── settings  → Settings (themes, Skeleton Crew Blueprint, demo data reset)
 ```

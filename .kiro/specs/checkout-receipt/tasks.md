@@ -41,7 +41,8 @@ Scope guard: do not modify anything for the Chat or Shift pages. Do not hand-edi
     - Mount-once state lets `CartPanel` and `CartDrawer` both trigger the same modals rendered in `PosLayout`
     - _Requirements: 3.1, 3.5, 6.7, 6.9_
 
-  - [ ]* 2.6 Set up the test framework
+  - [x]* 2.6 Set up the test framework
+    - Done: `vitest.config.mts` and `vitest.setup.ts` (in-memory `localStorage`), plus the `test` script.
     - Install `vitest` and `fast-check` as dev dependencies, add `vitest.config.ts` with the `@/` path alias, and add a `"test": "vitest --run"` script to `package.json`
     - _Requirements: 16.3_
 
@@ -63,7 +64,8 @@ Scope guard: do not modify anything for the Chat or Shift pages. Do not hand-edi
     - Make `reset` and `clearAfterCheckout` clear the `orderDiscount`
     - _Requirements: 2.1, 2.3, 2.4, 2.5, 2.6, 6.6, 9.4, 11.2, 11.3, 11.4, 11.5_
 
-  - [ ]* 3.3 Write property tests for `computeTotals`
+  - [x]* 3.3 Write property tests for `computeTotals`
+    - Covered by `src/store/cart-totals.test.ts` and `src/lib/money.utils.test.ts`.
     - File: `src/store/__tests__/compute-totals.property.test.ts`
     - **Property 1: Totals pipeline order and fields**
     - **Property 2: Monetary rounding**
@@ -75,7 +77,8 @@ Scope guard: do not modify anything for the Chat or Shift pages. Do not hand-edi
     - **Property 3: Order discount validation**
     - **Validates: Requirements 2.1, 2.3, 2.4, 2.5**
 
-  - [ ]* 3.5 Write property test for clearing the cart without stock restoration
+  - [x]* 3.5 Write property test for clearing the cart without stock restoration
+    - Covered by `src/store/stock-flow.test.ts` (hold and checkout never restore stock).
     - File: `src/store/__tests__/clear-after-checkout.property.test.ts`
     - **Property 9: Cart clears without stock restoration on checkout or hold**
     - **Validates: Requirements 6.6, 6.8, 9.4, 9.5**
@@ -95,7 +98,8 @@ Scope guard: do not modify anything for the Chat or Shift pages. Do not hand-edi
     - Add `discardHeldBill(id)`, which removes the bill and calls `restoreStock(productId, quantity)` on Catalog_Store for each item; `removeHeldBill` (used by resume) must not touch stock
     - _Requirements: 9.3, 9.5, 9.6, 10.4, 10.5, 10.8, 12.2, 12.4_
 
-  - [ ]* 4.3 Write property test for invoice IDs
+  - [x]* 4.3 Write property test for invoice IDs
+    - Covered by `src/lib/invoice-id.utils.test.ts`.
     - File: `src/lib/__tests__/invoice-id.property.test.ts`
     - **Property 7: Invoice ID format and per-day sequence**
     - **Validates: Requirements 6.2, 6.3**
@@ -110,7 +114,8 @@ Scope guard: do not modify anything for the Chat or Shift pages. Do not hand-edi
     - **Property 12: Held bill round trip and preset isolation**
     - **Validates: Requirements 9.3, 9.6, 10.1, 10.2, 10.3, 10.4, 10.5**
 
-  - [ ]* 4.6 Write property test for held bill deletion
+  - [x]* 4.6 Write property test for held bill deletion
+    - Covered by `src/store/stock-flow.test.ts` (discarding a held bill restores its stock).
     - File: `src/store/__tests__/held-bills-discard.property.test.ts`
     - **Property 13: Held bill deletion restores stock**
     - **Validates: Requirements 10.7, 10.8, 10.9**

@@ -36,7 +36,7 @@ Totals always follow one order: item discounts, then order discount, then servic
 
 ### Folder structure
 
-The two apps are separate folders at the repo root. Each one holds its own entry component, config and catalog. The shared engine stays in `src/`.
+The two apps are separate folders inside `apps/`: `apps/cafe-pos` and `apps/retail-pos`. Each one holds its own entry component, config and catalog. The shared engine (the skeleton) stays in `src/`.
 
 ```
 kiro-pos/
@@ -61,17 +61,19 @@ kiro-pos/
 └── .kiro/                 # steering, specs, hooks, MCP config
 ```
 
+### How the skeleton and the apps fit together
+
+Each app is one `AppConfig` (service charge, tax, feature switches, modules), a catalog and a thin entry component. The skeleton reads the config through `src/lib/app-registry.ts` and never checks which preset it is running. `computeTotals`, the table picker, line notes, the kitchen ticket and the barcode scan field all follow the config. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the diagram and the contract.
+
 ### Add a third vertical (for example Pharmacy or Salon)
 
-1. Extend the `Preset` type (`src/types/intent.types.ts` and `BusinessPreset` in `src/store/ui-store.ts`) with the new id, such as `"pharmacy"`.
-2. Add its rules next to the existing ones: service charge and tax in `computeTotals` (`src/store/cart-store.ts`) and the store name constant.
-3. Create `apps/pharmacy-pos/` with a `catalog.ts` (products with `preset: "pharmacy"`), an `app.config.ts` and a `pharmacy-app.tsx`, then merge its catalog in `src/lib/seed-catalog.ts`.
-4. Define its module list beside `CAFE_MODULES` and `RETAIL_MODULES` in `src/lib/shift-labels.utils.ts`, and show it in the Skeleton Crew Blueprint card.
-5. Add a route folder `src/app/pharmacy/page.tsx` that renders `<PharmacyApp />`.
-6. Update `scripts/pos-mcp-server.mjs` (preset list and `CATALOG_SOURCES`) so the MCP tools know the new preset.
+1. Add `"pharmacy"` to `BusinessPreset` in `src/store/ui-store.ts` (and `Preset` in `src/types/intent.types.ts`). `APP_CONFIGS` is a `Record<BusinessPreset, AppConfig>`, so the compiler points at what is missing.
+2. Create `apps/pharmacy-pos/` with `app.config.ts` (rates and features), `catalog.ts` and `pharmacy-app.tsx`.
+3. Register the config in `src/lib/app-registry.ts` and merge the catalog in `src/lib/seed-catalog.ts`.
+4. Add `src/app/pharmacy/page.tsx` that renders `<PharmacyApp />`.
+5. Update `scripts/pos-mcp-server.mjs` (preset list and `CATALOG_SOURCES`) so the MCP tools know the new preset.
 
-The cart, checkout, shifts, reports and Kiro Chat need no changes.
-
+The cart, checkout, shifts, reports and Kiro Chat need no changes. `src/lib/app-registry.test.ts` fails if a registered app has no catalog or if totals ignore its configured rates.
 ---
 
 ## Judge Quick Demo Guide
@@ -79,7 +81,7 @@ The cart, checkout, shifts, reports and Kiro Chat need no changes.
 Open the live demo, or run the app yourself (see [Run Locally](#run-locally), then use `http://localhost:3000` in place of the Vercel domain):
 
 - **[KIRO Café](https://kiro-pos-6ezd.vercel.app/cafe)** (`/cafe`): add drinks and food, pick variants (Regular/Large), see the 5% service charge, and send a kitchen ticket.
-- **[KIRO Retail](https://kiro-pos-6ezd.vercel.app/retail)** (`/retail`): fast checkout with no service charge and no kitchen ticket.
+- **[KIRO Retail](https://kiro-pos-6ezd.vercel.app/retail)** (`/retail`): fast checkout with no service charge and no kitchen ticket. Type or scan a barcode shown on a product card (for example `8990000000013`) in the search field and press Enter to add it to the cart.
 - **Kiroween Dark Mode in Kiro Chat:** switch to Dark and open Kiro Chat. Messages appear as parchment bubbles, the send button is a two-frame flying bat, and the clear button is a flaming pumpkin that burns the chat bubbles away.
 
 ### Kiro Chat commands
@@ -125,9 +127,17 @@ Everything lives in [`.kiro/`](.kiro/).
 - `checkout-receipt`: split payment, receipts, kitchen tickets, invoice IDs
 - `shift-reports-settings`: shifts, cash movements, reports, supervisor void, settings
 
-**Agent Hooks (2)** in `.kiro/hooks/`
+**Agent Hooks (3)** in `.kiro/hooks/`
 - `typecheck-on-save.json`: runs `npx tsc --noEmit` after saving any `.ts` or `.tsx` file.
 - `pos-safety-audit.json`: after saving files in `src/store`, `src/components/pos` or `src/components/chat`, the agent checks for no `any`, `tabular-nums` on every price, and that sensitive chat actions still go through a Proposal Card.
+- `test-totals-on-save.json`: runs `npm test` after saving a `.ts` file in `src/store` or `src/lib`, so the property-based tests below guard every change to totals, stock and invoice logic.
+
+**Property-based tests** (`npm test`, Vitest + fast-check) check the rules from `pos-rules.md` against random inputs:
+- `cart-totals.test.ts` and `money.utils.test.ts`: no negative amounts, no service charge in retail, 5% service and 10% tax bases, discount before service and tax, an order discount never raises the total, half-up rounding.
+- `stock-flow.test.ts`: random sequences of add, increment, decrement, remove, clear, hold, resume, discard and checkout. After every step, `stock + cart + held + sold` equals the starting stock. This found two real bugs: the cart's `+` button could push a line above the available stock, and `incrementItem` on a product not in the cart still deducted stock. Both are fixed in `cart-store.ts`.
+- `invoice-id.utils.test.ts`: `INV-YYYYMMDD-NNN` format, per-day restart, strictly increasing unique IDs.
+- `barcode.utils.test.ts`: every demo barcode is a valid EAN-13, one wrong digit is always detected, lookups stay inside their own preset.
+- `app-registry.test.ts`: totals follow each app's configured rates, and every registered app ships a seed catalog.
 
 **Custom MCP Server (1)**: `scripts/pos-mcp-server.mjs`, registered as `kiro-pos-tools` in `.kiro/settings/mcp.json`. It is plain Node.js ESM with zero dependencies and speaks JSON-RPC 2.0 over stdio. Tools:
 - `list_skeleton_presets`: presets, routes, active modules, tax and service rules
@@ -181,6 +191,7 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # production build
 npm run lint     # ESLint
+npm test         # property-based tests (Vitest + fast-check)
 ```
 
 ## License
