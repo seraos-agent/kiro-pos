@@ -118,6 +118,9 @@ export function ChatInput({ showClearButton = true }: ChatInputProps = {}) {
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={handleKeyDown}
+          // Clicking or tabbing into the text box also closes the examples popover.
+          onMouseDown={() => setExamplesOpen(false)}
+          onFocus={() => setExamplesOpen(false)}
           rows={1}
           placeholder={INPUT_PLACEHOLDER_BY_PRESET[preset]}
           aria-label={CHAT_LABELS.inputAriaLabel}
