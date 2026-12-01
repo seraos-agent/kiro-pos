@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run totals property tests on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the property-based tests for totals and rounding after saving store or lib files.",
+      "matcher": "src[\\\\/](store|lib)[\\\\/].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npm test",
+        "timeout": 120
+      }
+    }
+  ]
+}
