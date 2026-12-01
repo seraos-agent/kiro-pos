@@ -20,6 +20,13 @@ const BAT_SLEEP_SRC = "/bat-sleep.png"
 const BAT_FLY_UP_SRC = "/bat-fly-up.png"
 const BAT_FLY_DOWN_SRC = "/bat-fly-down.png"
 
+const FLY_FRAME_CLASS =
+  "absolute left-1/2 top-1 h-auto w-16 max-w-none -translate-x-1/2 object-contain drop-shadow-[0_3px_4px_rgba(0,0,0,0.35)]"
+
+function framesLoaded(image: HTMLImageElement | null): boolean {
+  return image !== null && image.complete && image.naturalWidth > 0
+}
+
 const FLIGHT_MS = 1650
 const FLAP_INTERVAL_MS = 105
 
@@ -41,18 +48,12 @@ const FLIGHT_KEYFRAMES: Keyframe[] = [
  */
 export function BatSendButton({ ref, onSend, disabled, ariaLabel, className }: BatSendButtonProps) {
   const flightRef = useRef<HTMLSpanElement>(null)
+  const flyUpRef = useRef<HTMLImageElement>(null)
+  const flyDownRef = useRef<HTMLImageElement>(null)
   const animationRef = useRef<Animation | null>(null)
   const flapTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const [flying, setFlying] = useState(false)
   const [wingsUp, setWingsUp] = useState(true)
-
-  // Preload the flight frames so the first click does not flicker.
-  useEffect(() => {
-    for (const src of [BAT_FLY_UP_SRC, BAT_FLY_DOWN_SRC]) {
-      const image = new Image()
-      image.src = src
-    }
-  }, [])
 
   // Stop timers and animations if the input unmounts mid-flight.
   useEffect(() => {
@@ -77,9 +78,14 @@ export function BatSendButton({ ref, onSend, disabled, ariaLabel, className }: B
       }
       if (flapTimerRef.current) clearInterval(flapTimerRef.current)
 
-      setWingsUp(true)
-      setFlying(true)
-      flapTimerRef.current = setInterval(() => setWingsUp((up) => !up), FLAP_INTERVAL_MS)
+      // The flapping frames sit in the DOM from the start, so they are normally loaded by now.
+      // On a slow connection they may not be: then the sleeping bat itself flies, so the bat
+      // never vanishes into an empty space.
+      if (framesLoaded(flyUpRef.current) && framesLoaded(flyDownRef.current)) {
+        setWingsUp(true)
+        setFlying(true)
+        flapTimerRef.current = setInterval(() => setWingsUp((up) => !up), FLAP_INTERVAL_MS)
+      }
 
       const animation = el.animate(FLIGHT_KEYFRAMES, { duration: FLIGHT_MS, easing: "ease-in-out" })
       animationRef.current = animation
@@ -127,16 +133,25 @@ export function BatSendButton({ ref, onSend, disabled, ariaLabel, className }: B
             )}
           />
         </span>
-        {flying && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={wingsUp ? BAT_FLY_UP_SRC : BAT_FLY_DOWN_SRC}
-            alt=""
-            aria-hidden="true"
-            draggable={false}
-            className="absolute left-1/2 top-1 h-auto w-16 max-w-none -translate-x-1/2 object-contain drop-shadow-[0_3px_4px_rgba(0,0,0,0.35)]"
-          />
-        )}
+        {/* Both wing frames are always mounted (hidden) so the browser loads them up front. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={flyUpRef}
+          src={BAT_FLY_UP_SRC}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={cn(FLY_FRAME_CLASS, !(flying && wingsUp) && "invisible")}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          ref={flyDownRef}
+          src={BAT_FLY_DOWN_SRC}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={cn(FLY_FRAME_CLASS, !(flying && !wingsUp) && "invisible")}
+        />
       </span>
     </button>
   )

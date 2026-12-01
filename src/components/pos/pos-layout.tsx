@@ -57,7 +57,7 @@ export function PosLayout() {
               type="button"
               aria-label={CHAT_LABELS.askKiroAriaLabel}
               onClick={() => setAskKiroOpen(true)}
-              className="flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 text-sm font-semibold text-accent transition-colors hover:bg-accent hover:text-accent-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:px-4"
+              className="flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-accent bg-accent px-3 text-sm font-semibold text-accent-fg shadow-sm transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:px-4"
             >
               <KiroGhostIcon className="size-4" />
               <span className="hidden sm:inline">{CHAT_LABELS.askKiroButton}</span>
