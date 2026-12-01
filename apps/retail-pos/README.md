@@ -2,7 +2,7 @@
 
 Retail app of the KIRO POS Skeleton Crew. It runs on the shared core engine with the `retail` preset.
 
-**Live:** [https://kiro-pos-6ezd.vercel.app/retail](https://kiro-pos-6ezd.vercel.app/retail)
+**Live:** [https://kiro-pos-five.vercel.app/retail](https://kiro-pos-five.vercel.app/retail)
 
 | | |
 |---|---|

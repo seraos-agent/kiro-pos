@@ -4,9 +4,9 @@
 
 ## Live Demo
 
-- **Main App:** [https://kiro-pos-6ezd.vercel.app/](https://kiro-pos-6ezd.vercel.app/)
-- **App 1, KIRO Café & F&B:** [https://kiro-pos-6ezd.vercel.app/cafe](https://kiro-pos-6ezd.vercel.app/cafe)
-- **App 2, KIRO Retail Store:** [https://kiro-pos-6ezd.vercel.app/retail](https://kiro-pos-6ezd.vercel.app/retail)
+- **Main App:** [https://kiro-pos-five.vercel.app/](https://kiro-pos-five.vercel.app/)
+- **App 1, KIRO Café & F&B:** [https://kiro-pos-five.vercel.app/cafe](https://kiro-pos-five.vercel.app/cafe)
+- **App 2, KIRO Retail Store:** [https://kiro-pos-five.vercel.app/retail](https://kiro-pos-five.vercel.app/retail)
 
 ---
 
@@ -80,8 +80,8 @@ The cart, checkout, shifts, reports and Kiro Chat need no changes. `src/lib/app-
 
 Open the live demo, or run the app yourself (see [Run Locally](#run-locally), then use `http://localhost:3000` in place of the Vercel domain):
 
-- **[KIRO Café](https://kiro-pos-6ezd.vercel.app/cafe)** (`/cafe`): add drinks and food, pick variants (Regular/Large), see the 5% service charge, and send a kitchen ticket.
-- **[KIRO Retail](https://kiro-pos-6ezd.vercel.app/retail)** (`/retail`): fast checkout with no service charge and no kitchen ticket. Type or scan a barcode shown on a product card (for example `8990000000013`) in the search field and press Enter to add it to the cart.
+- **[KIRO Café](https://kiro-pos-five.vercel.app/cafe)** (`/cafe`): add drinks and food, pick variants (Regular/Large), see the 5% service charge, and send a kitchen ticket.
+- **[KIRO Retail](https://kiro-pos-five.vercel.app/retail)** (`/retail`): fast checkout with no service charge and no kitchen ticket. Type or scan a barcode shown on a product card (for example `8990000000013`) in the search field and press Enter to add it to the cart.
 - **Kiroween Dark Mode in Kiro Chat:** switch to Dark and open Kiro Chat. Messages appear as parchment bubbles, the send button is a two-frame flying bat, and the clear button is a flaming pumpkin that burns the chat bubbles away.
 
 ### Kiro Chat commands

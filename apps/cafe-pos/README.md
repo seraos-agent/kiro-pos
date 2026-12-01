@@ -2,7 +2,7 @@
 
 Café app of the KIRO POS Skeleton Crew. It runs on the shared core engine with the `fnb` preset.
 
-**Live:** [https://kiro-pos-6ezd.vercel.app/cafe](https://kiro-pos-6ezd.vercel.app/cafe)
+**Live:** [https://kiro-pos-five.vercel.app/cafe](https://kiro-pos-five.vercel.app/cafe)
 
 | | |
 |---|---|
