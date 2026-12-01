@@ -103,6 +103,16 @@ export const RESTOCK_LABELS = {
   error: "Enter a whole number of 1 or more.",
 } as const
 
+export const SCAN_LABELS = {
+  placeholderScan: "Scan barcode or search products…",
+  placeholderSearch: "Search products…",
+  added: (name: string): string => `Added ${name}`,
+  notFound: (code: string): string => `No product with barcode ${code}`,
+  soldOut: (name: string): string => `${name} is sold out`,
+  pickVariant: (name: string): string => `${name} has options. Choose one below.`,
+  barcodeLine: (code: string): string => `#${code}`,
+} as const
+
 export const PRODUCT_CARD_LABELS = {
   outOfStock: "Sold out",
   lowStock: (n: number): string => `${n} left`,

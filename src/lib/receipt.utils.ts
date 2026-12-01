@@ -6,6 +6,7 @@ import {
   RECEIPT_LABELS,
   STORE_NAMES,
 } from "@/lib/checkout-labels.utils"
+import { getAppConfig } from "@/lib/app-registry"
 import { roundHalfUp } from "@/lib/money.utils"
 import { formatPrice } from "@/lib/utils"
 
@@ -73,7 +74,7 @@ export function buildReceiptLines(
     { kind: "meta", label: RECEIPT_LABELS.preset, value: PRESET_LABELS[preset] },
   ]
 
-  if (preset === "fnb") {
+  if (getAppConfig(preset).features.tables) {
     const isDineIn = transaction.orderType === "dine-in"
     lines.push({
       kind: "meta",
@@ -128,7 +129,7 @@ export function buildReceiptLines(
       value: formatDeduction(totals.orderDiscount),
     }
   )
-  if (preset === "fnb") {
+  if (getAppConfig(preset).serviceChargeRate > 0) {
     lines.push({
       kind: "row",
       label: RECEIPT_LABELS.service,

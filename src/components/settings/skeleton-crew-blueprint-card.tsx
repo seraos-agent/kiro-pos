@@ -1,7 +1,8 @@
 import Link from "next/link"
 import { ArrowUpRight, Layers } from "lucide-react"
 import { SettingsPanel } from "@/components/settings/settings-panel"
-import { CAFE_MODULES, RETAIL_MODULES, SETTINGS_LABELS } from "@/lib/shift-labels.utils"
+import { APP_CONFIGS } from "@/lib/app-registry"
+import { SETTINGS_LABELS } from "@/lib/shift-labels.utils"
 
 interface ModuleColumnProps {
   title: string
@@ -41,18 +42,15 @@ export function SkeletonCrewBlueprintCard() {
       icon={Layers}
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <ModuleColumn
-          title={SETTINGS_LABELS.cafeModulesTitle}
-          modules={CAFE_MODULES}
-          href="/cafe"
-          linkLabel={SETTINGS_LABELS.cafeAppLink}
-        />
-        <ModuleColumn
-          title={SETTINGS_LABELS.retailModulesTitle}
-          modules={RETAIL_MODULES}
-          href="/retail"
-          linkLabel={SETTINGS_LABELS.retailAppLink}
-        />
+        {Object.values(APP_CONFIGS).map((config) => (
+          <ModuleColumn
+            key={config.preset}
+            title={config.storeName}
+            modules={config.activeModules}
+            href={config.route}
+            linkLabel={SETTINGS_LABELS.openApp(config.storeName)}
+          />
+        ))}
       </div>
     </SettingsPanel>
   )

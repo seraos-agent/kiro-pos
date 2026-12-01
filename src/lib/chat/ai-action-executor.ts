@@ -6,6 +6,7 @@ import {
   REPLY_LABELS,
   THEME_NAMES,
 } from "@/lib/chat/chat-labels.utils"
+import { getAppConfig } from "@/lib/app-registry"
 import { describeEngineError } from "@/lib/chat/engine-error-reply.utils"
 import { isRecord } from "@/lib/chat/ai-response.utils"
 import {
@@ -166,7 +167,7 @@ function runAddItems(
     })
   }
 
-  const tableNumber = snapshot.preset === "fnb" ? readTable(payload.tableNumber) : undefined
+  const tableNumber = getAppConfig(snapshot.preset).features.tables ? readTable(payload.tableNumber) : undefined
   const cart = useCartStore.getState()
   if (tableNumber !== undefined) {
     if (cart.orderConfig.type === "takeaway") cart.setOrderType("dine-in")
@@ -178,7 +179,7 @@ function runAddItems(
     for (let i = 0; i < step.quantity; i++) {
       useCartStore.getState().addItem(step.product, step.variantId)
     }
-    const withNote = step.note !== undefined && snapshot.preset === "fnb"
+    const withNote = step.note !== undefined && getAppConfig(snapshot.preset).features.kitchenTicket
     if (withNote && step.note) {
       useCartStore.getState().setNote(step.product.id, step.variantId, step.note)
     }
@@ -266,7 +267,7 @@ function runHoldBill(
   aiReply: string,
   snapshot: EngineSnapshot
 ): AiExecution {
-  if (snapshot.preset !== "fnb") return plain(REPLY_LABELS.holdFnbOnly)
+  if (!getAppConfig(snapshot.preset).features.tables) return plain(REPLY_LABELS.holdFnbOnly)
   const cart = useCartStore.getState()
   if (cart.items.length === 0) return plain(ENGINE_ERROR_MESSAGES["empty-cart-hold"])
 

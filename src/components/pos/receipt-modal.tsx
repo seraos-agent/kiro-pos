@@ -6,6 +6,7 @@ import { Printer, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { KitchenTicketView } from "@/components/pos/kitchen-ticket-view"
 import { ReceiptView } from "@/components/pos/receipt-view"
+import { getAppConfig } from "@/lib/app-registry"
 import {
   KITCHEN_TICKET_LABELS,
   RECEIPT_LABELS,
@@ -58,7 +59,7 @@ export function ReceiptModal() {
   }
 
   const open = transaction !== undefined
-  const showKitchen = transaction?.preset === "fnb"
+  const showKitchen = transaction ? getAppConfig(transaction.preset).features.kitchenTicket : false
   const activeTab: PrintTarget = showKitchen ? tab : "receipt"
 
   return (

@@ -1,3 +1,4 @@
+import { getAppConfig } from "@/lib/app-registry"
 import { matchConfidence, rankProducts } from "@/lib/chat/fuzzy-match.utils"
 import { roundHalfUp } from "@/lib/money.utils"
 import type { ChoiceOption } from "@/types/chat.types"
@@ -222,7 +223,7 @@ function parseAdd(body: string, snapshot: EngineSnapshot, raw: string): ParseRes
   const withoutTarget = body.replace(/\s+to\s+(?:the\s+|my\s+)?(?:cart|order|bill)\s*$/i, "")
   const { rest, tableNumber } = extractTableNumber(withoutTarget)
   const variantNames = collectVariantNames(snapshot.products)
-  const isFnb = snapshot.preset === "fnb"
+  const { features } = getAppConfig(snapshot.preset)
 
   const clauses: AddClause[] = []
   let quantityInvalid = false
@@ -237,7 +238,7 @@ function parseAdd(body: string, snapshot: EngineSnapshot, raw: string): ParseRes
       quantity: q.quantity,
     }
     if (varianted.variantPhrase) clause.variantPhrase = varianted.variantPhrase
-    if (isFnb && noted.note) clause.note = noted.note
+    if (features.kitchenTicket && noted.note) clause.note = noted.note
     if (tableNumber !== undefined) clause.tableNumber = tableNumber
     clauses.push(clause)
   }
@@ -247,7 +248,7 @@ function parseAdd(body: string, snapshot: EngineSnapshot, raw: string): ParseRes
 
   if (quantityInvalid) return fail(intent, { code: "invalid-quantity" })
   if (tableNumber !== undefined) {
-    if (!isFnb) return fail(intent, { code: "table-not-allowed-retail" })
+    if (!features.tables) return fail(intent, { code: "table-not-allowed-retail" })
     if (tableNumber < MIN_TABLE || tableNumber > MAX_TABLE) {
       return fail(intent, { code: "invalid-table", validRange: [MIN_TABLE, MAX_TABLE] })
     }

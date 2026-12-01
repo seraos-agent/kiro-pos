@@ -7,6 +7,7 @@ import {
   useHeldBillsStore,
 } from "@/store/held-bills-store"
 import { useUiStore } from "@/store/ui-store"
+import { getAppConfig } from "@/lib/app-registry"
 import { HELD_BILLS_LABELS } from "@/lib/checkout-labels.utils"
 import { formatPrice, cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -65,7 +66,7 @@ export function HeldBillsStrip() {
           const itemCount = bill.items.reduce((sum, i) => sum + i.quantity, 0)
           const isConfirming = confirmingId === bill.id
           const showTable =
-            bill.preset === "fnb" &&
+            getAppConfig(bill.preset).features.tables &&
             bill.orderConfig.type === "dine-in" &&
             bill.orderConfig.tableNumber !== undefined
 

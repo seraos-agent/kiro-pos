@@ -4,6 +4,7 @@ import { useMemo, useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { getAppConfig } from "@/lib/app-registry"
 import { cn, formatPrice } from "@/lib/utils"
 import { PAYMENT_LABELS } from "@/lib/checkout-labels.utils"
 import {
@@ -148,7 +149,7 @@ export function PaymentModal() {
   function handleConfirm() {
     if (!confirmEnabled) return
     const tableNumber =
-      preset === "fnb" && orderConfig.type === "dine-in"
+      getAppConfig(preset).features.tables && orderConfig.type === "dine-in"
         ? orderConfig.tableNumber
         : undefined
     const transaction = addTransaction({

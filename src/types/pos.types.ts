@@ -21,6 +21,8 @@ export interface Product {
   icon: string
   color: string
   imageUrl?: string
+  /** EAN-13 code used by the retail scan field. */
+  barcode?: string
 }
 
 export interface CartItem {

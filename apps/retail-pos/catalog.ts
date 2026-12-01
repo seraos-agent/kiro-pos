@@ -1,7 +1,8 @@
 import type { Product } from "@/types/pos.types"
+import { demoBarcode } from "@/lib/barcode.utils"
 
 /** App 2: KIRO Retail Store seed products (preset `retail`). */
-export const RETAIL_CATALOG: Product[] = [
+const RETAIL_BASE: Product[] = [
   {
     id: "ret-001",
     name: "Cold Brew Bottle",
@@ -150,3 +151,9 @@ export const RETAIL_CATALOG: Product[] = [
     color: "bg-emerald-600",
   },
 ]
+
+/** Every retail product gets a deterministic EAN-13 barcode from its SKU number (ret-007 -> 899000000007x). */
+export const RETAIL_CATALOG: Product[] = RETAIL_BASE.map((p) => ({
+  ...p,
+  barcode: demoBarcode(Number(p.id.replace("ret-", ""))),
+}))

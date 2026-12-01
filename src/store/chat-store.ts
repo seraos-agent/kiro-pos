@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
+import { getAppConfig } from "@/lib/app-registry"
 import { executeAiAction } from "@/lib/chat/ai-action-executor"
 import { requestAiReply } from "@/lib/chat/ai-chat-client"
 import { buildAiContext, buildAiHistory } from "@/lib/chat/ai-context.utils"
@@ -307,13 +308,13 @@ function runAddItems(
     for (let i = 0; i < step.quantity; i++) {
       useCartStore.getState().addItem(step.product, step.variantId)
     }
-    if (step.note && snapshot.preset === "fnb") {
+    if (step.note && getAppConfig(snapshot.preset).features.kitchenTicket) {
       useCartStore.getState().setNote(step.product.id, step.variantId, step.note)
     }
     added.push({
       name: lineName(step.product, step.variantName),
       quantity: step.quantity,
-      ...(step.note && snapshot.preset === "fnb" ? { note: step.note } : {}),
+      ...(step.note && getAppConfig(snapshot.preset).features.kitchenTicket ? { note: step.note } : {}),
     })
   }
 
@@ -369,7 +370,7 @@ function runSetQuantity(phrase: string, quantity: number, snapshot: EngineSnapsh
 }
 
 function runHold(tableLabel: string, snapshot: EngineSnapshot): ReplyDraft {
-  if (snapshot.preset !== "fnb") return { text: REPLY_LABELS.holdFnbOnly }
+  if (!getAppConfig(snapshot.preset).features.tables) return { text: REPLY_LABELS.holdFnbOnly }
   const cart = useCartStore.getState()
   const digits = tableLabel.match(/\d+/)
   const parsedTable = digits ? Number(digits[0]) : undefined
@@ -657,7 +658,7 @@ function executeCheckout(proposal: ProposalCard): ApprovalOutcome {
 
   const { orderConfig, items } = cart
   const tableNumber =
-    preset === "fnb" && orderConfig.type === "dine-in" ? orderConfig.tableNumber : undefined
+    getAppConfig(preset).features.tables && orderConfig.type === "dine-in" ? orderConfig.tableNumber : undefined
   const transaction = useTransactionStore.getState().addTransaction({
     preset,
     orderType: orderConfig.type,

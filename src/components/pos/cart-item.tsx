@@ -4,6 +4,7 @@ import { Minus, Plus, Trash2 } from "lucide-react"
 import type { CartItem as CartItemType } from "@/types/pos.types"
 import { useCartStore } from "@/store/cart-store"
 import { useUiStore } from "@/store/ui-store"
+import { getAppConfig } from "@/lib/app-registry"
 import { formatPrice, cn } from "@/lib/utils"
 
 interface CartItemProps {
@@ -58,7 +59,7 @@ export function CartItemRow({ item }: CartItemProps) {
           {formatPrice(lineTotal)}
         </span>
       </div>
-      {preset === "fnb" && (
+      {getAppConfig(preset).features.kitchenTicket && (
         <input
           type="text"
           value={item.note ?? ""}

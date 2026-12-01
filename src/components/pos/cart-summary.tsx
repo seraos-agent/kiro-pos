@@ -3,6 +3,7 @@
 import { useCartStore } from "@/store/cart-store"
 import { useHeldBillsStore } from "@/store/held-bills-store"
 import { useUiStore } from "@/store/ui-store"
+import { getAppConfig } from "@/lib/app-registry"
 import { CART_LABELS } from "@/lib/checkout-labels.utils"
 import { formatPrice } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -62,7 +63,7 @@ export function CartSummary() {
             </span>
           </div>
         )}
-        {preset === "fnb" && (
+        {getAppConfig(preset).serviceChargeRate > 0 && (
           <div className="flex justify-between text-muted-foreground">
             <span>{CART_LABELS.service}</span>
             <span className="tabular-nums">{formatPrice(totals.serviceCharge)}</span>

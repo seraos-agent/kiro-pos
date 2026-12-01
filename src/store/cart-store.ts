@@ -6,6 +6,7 @@ import type {
   OrderConfig,
   Product,
 } from "@/types/pos.types"
+import { getAppConfig } from "@/lib/app-registry"
 import { roundHalfUp } from "@/lib/money.utils"
 import { useCatalogStore } from "@/store/catalog-store"
 
@@ -30,8 +31,9 @@ export function computeTotals(
       ? (netSubtotal * orderDiscount.value) / 100
       : Math.min(orderDiscount.value, netSubtotal)
   const discountedNet = netSubtotal - orderDiscountAmount
-  const serviceCharge = preset === "fnb" ? discountedNet * 0.05 : 0
-  const tax = (discountedNet + serviceCharge) * 0.1
+  const { serviceChargeRate, taxRate } = getAppConfig(preset)
+  const serviceCharge = discountedNet * serviceChargeRate
+  const tax = (discountedNet + serviceCharge) * taxRate
   const grandTotal = discountedNet + serviceCharge + tax
   return {
     subtotal: roundHalfUp(subtotal),
@@ -43,6 +45,12 @@ export function computeTotals(
     tax: roundHalfUp(tax),
     grandTotal: roundHalfUp(grandTotal),
   }
+}
+
+/** Units of a product still free to add to the cart (0 when sold out or unknown). */
+function availableStock(productId: string): number {
+  const product = useCatalogStore.getState().allProducts.find((p) => p.id === productId)
+  return product ? product.stock : 0
 }
 
 function itemKey(productId: string, variantId?: string): string {
@@ -99,6 +107,7 @@ export const useCartStore = create<CartState>((set, get) => ({
   orderConfig: { ...DEFAULT_ORDER_CONFIG },
 
   addItem: (product, variantId) => {
+    if (availableStock(product.id) <= 0) return
     const key = itemKey(product.id, variantId)
     const price = computeEffectivePrice(product, variantId)
     const name = computeItemName(product, variantId)
@@ -136,6 +145,8 @@ export const useCartStore = create<CartState>((set, get) => ({
 
   incrementItem: (productId, variantId) => {
     const key = itemKey(productId, variantId)
+    const inCart = get().items.some((i) => itemKey(i.productId, i.variantId) === key)
+    if (!inCart || availableStock(productId) <= 0) return
     set((state) => ({
       items: state.items.map((i) =>
         itemKey(i.productId, i.variantId) === key

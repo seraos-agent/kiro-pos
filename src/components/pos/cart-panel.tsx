@@ -5,11 +5,13 @@ import { useUiStore } from "@/store/ui-store"
 import { CartItemRow } from "@/components/pos/cart-item"
 import { CartSummary } from "@/components/pos/cart-summary"
 import { CartOrderType } from "@/components/pos/cart-order-type"
+import { getAppConfig } from "@/lib/app-registry"
 import { cn } from "@/lib/utils"
 interface CartPanelProps { className?: string }
 export function CartPanel({ className }: CartPanelProps) {
   const { items, reset } = useCartStore()
   const preset = useUiStore((s) => s.preset)
+  const { features } = getAppConfig(preset)
   const isEmpty = items.length === 0
   const header = preset === "fnb" ? "Order" : "Cart"
   return (
@@ -22,7 +24,7 @@ export function CartPanel({ className }: CartPanelProps) {
         </div>
         {!isEmpty && <button onClick={reset} className="text-xs text-muted-foreground hover:text-destructive transition-colors">Clear</button>}
       </div>
-      {preset === "fnb" && <CartOrderType />}
+      {features.tables && <CartOrderType />}
       <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-2">
         {isEmpty ? (
           <div className="flex flex-col items-center justify-center h-full gap-3 text-center">

@@ -6,7 +6,7 @@ import type { Product } from "@/types/pos.types"
 import { ProductThumb } from "@/components/pos/product-thumb"
 import { useCartStore } from "@/store/cart-store"
 import { formatPrice, cn } from "@/lib/utils"
-import { PRODUCT_CARD_LABELS } from "@/lib/pos-labels.utils"
+import { PRODUCT_CARD_LABELS, SCAN_LABELS } from "@/lib/pos-labels.utils"
 import { VariantModal } from "@/components/pos/variant-modal"
 import { ProductActions } from "@/components/pos/product-actions"
 
@@ -79,6 +79,9 @@ export function ProductCard({ product, viewMode }: ProductCardProps) {
               {product.category}
               {hasVariants && (
                 <span className="text-accent"> · {PRODUCT_CARD_LABELS.sizes(variantCount)}</span>
+              )}
+              {product.barcode && (
+                <span className="tabular-nums"> · {SCAN_LABELS.barcodeLine(product.barcode)}</span>
               )}
             </p>
           </div>
@@ -165,6 +168,11 @@ export function ProductCard({ product, viewMode }: ProductCardProps) {
             {product.name}
           </p>
           <p className="text-xs text-muted-foreground">{product.category}</p>
+          {product.barcode && (
+            <p className="text-[10px] text-muted-foreground/80 tabular-nums">
+              {SCAN_LABELS.barcodeLine(product.barcode)}
+            </p>
+          )}
           <div className="mt-1.5 flex items-center justify-between gap-2">
             <div className="flex items-baseline gap-1.5">
               <span className="text-sm font-bold text-foreground tabular-nums">

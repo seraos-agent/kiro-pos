@@ -93,10 +93,7 @@ export const SETTINGS_LABELS = {
   blueprintTitle: "Skeleton Crew Blueprint",
   blueprintDescription:
     "One core engine powers two presets. Each preset app turns on a different set of modules.",
-  cafeAppLink: "KIRO Café App",
-  retailAppLink: "KIRO Retail App",
-  cafeModulesTitle: "Café modules",
-  retailModulesTitle: "Retail modules",
+  openApp: (storeName: string): string => `Open ${storeName}`,
 
   appearanceTitle: "Appearance & Preferences",
   appearanceDescription: "Pick the theme and the business preset used by the register.",
